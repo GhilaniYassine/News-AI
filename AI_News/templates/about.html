@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About - AI News Tracker{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/about.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="about-hero">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="text-center">
+            <h1 class="text-5xl font-bold text-news-primary mb-6">About AI News Tracker</h1>
+            <p class="text-xl text-news-secondary max-w-3xl mx-auto leading-relaxed">
+                We're revolutionizing how people consume news by combining artificial intelligence 
+                with thoughtful design to create a more personalized, efficient, and engaging news experience.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Mission Section -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <h2 class="text-4xl font-bold text-news-primary mb-6">Our Mission</h2>
+                <p class="text-lg text-news-secondary mb-6 leading-relaxed">
+                    In an era of information overload, we believe everyone deserves access to news that's 
+                    not just current, but relevant and meaningful to their lives. Our AI-powered platform 
+                    cuts through the noise to deliver exactly what you need to know.
+                </p>
+                <p class="text-lg text-news-secondary leading-relaxed">
+                    We're not just aggregating news – we're creating an intelligent ecosystem that learns, 
+                    adapts, and evolves with you to provide the most personalized news experience possible.
+                </p>
+            </div>
+            <div class="relative">
+                <div class="mission-visual">
+                    <div class="floating-card">
+                        <div class="bg-gradient-to-r from-ai-gradient-start to-ai-gradient-end p-6 rounded-xl text-white">
+                            <i class="fas fa-bullseye text-3xl mb-4"></i>
+                            <h3 class="text-xl font-semibold mb-2">Precision</h3>
+                            <p class="text-sm opacity-90">Delivering exactly what matters to you</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Deep Dive -->
+<section class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-news-primary mb-4">What Makes Us Different</h2>
+            <p class="text-xl text-news-secondary">Advanced technology meets intuitive design</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div class="about-feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon-large bg-blue-100 text-blue-600">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-news-primary">Advanced AI Engine</h3>
+                </div>
+                <p class="text-news-secondary">
+                    Our proprietary AI analyzes thousands of news sources in real-time, 
+                    understanding context, sentiment, and relevance to create your perfect news feed.
+                </p>
+            </div>
+            
+            <div class="about-feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon-large bg-green-100 text-green-600">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-news-primary">Reading Comfort</h3>
+                </div>
+                <p class="text-news-secondary">
+                    Every design decision prioritizes readability and eye comfort, with carefully 
+                    chosen typography, spacing, and color schemes for extended reading sessions.
+                </p>
+            </div>
+            
+            <div class="about-feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon-large bg-purple-100 text-purple-600">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-news-primary">Privacy First</h3>
+                </div>
+                <p class="text-news-secondary">
+                    Your data is yours. We use advanced encryption and never sell your information. 
+                    Our AI learns from your behavior without compromising your privacy.
+                </p>
+            </div>
+            
+            <div class="about-feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon-large bg-yellow-100 text-yellow-600">
+                        <i class="fas fa-lightning-bolt"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-news-primary">Real-time Updates</h3>
+                </div>
+                <p class="text-news-secondary">
+                    Stay ahead of breaking news with our real-time processing engine that 
+                    delivers updates as they happen, filtered through your personal preferences.
+                </p>
+            </div>
+            
+            <div class="about-feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon-large bg-red-100 text-red-600">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-news-primary">Interactive Experience</h3>
+                </div>
+                <p class="text-news-secondary">
+                    Engage with news through our AI chat interface. Ask questions, get summaries, 
+                    and explore topics deeper with natural language conversations.
+                </p>
+            </div>
+            
+            <div class="about-feature-card">
+                <div class="feature-header">
+                    <div class="feature-icon-large bg-indigo-100 text-indigo-600">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-news-primary">Smart Analytics</h3>
+                </div>
+                <p class="text-news-secondary">
+                    Understand your reading patterns and discover new interests with detailed 
+                    analytics and insights about your news consumption habits.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Technology Stack -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-news-primary mb-4">Built with Modern Technology</h2>
+            <p class="text-xl text-news-secondary">Leveraging the best tools for optimal performance</p>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
+            <div class="tech-card">
+                <i class="fab fa-python text-4xl text-blue-600 mb-3"></i>
+                <h4 class="font-semibold text-news-primary">Django</h4>
+            </div>
+            <div class="tech-card">
+                <i class="fas fa-brain text-4xl text-purple-600 mb-3"></i>
+                <h4 class="font-semibold text-news-primary">OpenAI</h4>
+            </div>
+            <div class="tech-card">
+                <i class="fab fa-js-square text-4xl text-yellow-600 mb-3"></i>
+                <h4 class="font-semibold text-news-primary">JavaScript</h4>
+            </div>
+            <div class="tech-card">
+                <i class="fas fa-wind text-4xl text-cyan-600 mb-3"></i>
+                <h4 class="font-semibold text-news-primary">Tailwind</h4>
+            </div>
+            <div class="tech-card">
+                <i class="fas fa-database text-4xl text-green-600 mb-3"></i>
+                <h4 class="font-semibold text-news-primary">PostgreSQL</h4>
+            </div>
+            <div class="tech-card">
+                <i class="fas fa-cloud text-4xl text-blue-500 mb-3"></i>
+                <h4 class="font-semibold text-news-primary">Cloud APIs</h4>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Team Section -->
+<section class="py-20 bg-gradient-to-r from-ai-gradient-start to-ai-gradient-end">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-4xl font-bold text-white mb-6">Created with Passion</h2>
+        <p class="text-xl text-white/90 mb-8 leading-relaxed">
+            AI News Tracker is developed by a dedicated team of engineers and designers 
+            who are passionate about the intersection of technology and journalism. 
+            We believe that artificial intelligence can make news consumption more 
+            efficient, personalized, and enjoyable for everyone.
+        </p>
+        <div class="inline-flex items-center space-x-2 text-white/80">
+            <i class="fas fa-heart text-red-300"></i>
+            <span>Made with love for news enthusiasts worldwide</span>
+        </div>
+    </div>
+</section>
+{% endblock %}
