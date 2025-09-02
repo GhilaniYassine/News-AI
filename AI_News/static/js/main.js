@@ -22,22 +22,28 @@ document.addEventListener('DOMContentLoaded', function() {
     // Password toggle functionality
     window.togglePassword = function(inputId) {
         const passwordInput = document.getElementById(inputId);
-        const toggleBtn = passwordInput.nextElementSibling;
-        const icon = toggleBtn.querySelector('i');
+        if (!passwordInput) return;
+        
+        const toggleBtn = passwordInput.parentNode.querySelector('.password-toggle');
+        const icon = toggleBtn ? toggleBtn.querySelector('i') : null;
         
         if (passwordInput.type === 'password') {
             passwordInput.type = 'text';
-            icon.classList.remove('fa-eye');
-            icon.classList.add('fa-eye-slash');
+            if (icon) {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
         } else {
             passwordInput.type = 'password';
-            icon.classList.remove('fa-eye-slash');
-            icon.classList.add('fa-eye');
+            if (icon) {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
         }
     };
     
     // Password strength checker
-    const passwordInput = document.getElementById('password');
+    const passwordInput = document.getElementById('id_password1') || document.getElementById('password');
     if (passwordInput) {
         passwordInput.addEventListener('input', function() {
             const password = this.value;
@@ -129,6 +135,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 e.preventDefault();
             }
         });
+    });
+
+    // Auto-hide messages after delay
+    const messages = document.querySelectorAll('.message-box');
+    messages.forEach(message => {
+        setTimeout(() => {
+            message.style.opacity = '0';
+            message.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                message.remove();
+            }, 300);
+        }, 5000); // Hide after 5 seconds
     });
 });
 

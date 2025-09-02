@@ -13,6 +13,8 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     # path('dashboard/', include('dashboard.urls')),
     # path('ai/', include('ai_agent.urls')),
+    path('', include('accounts.urls')),  # For root URLs
+
 ]
 
 # Serve static files during development
