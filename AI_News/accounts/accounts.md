@@ -182,3 +182,13 @@ favicon
 LearnDjango.com
 
 Show all
+
+
+
+This model extends Django's AbstractUser and includes:
+
+first_name: Required CharField for first name
+last_name: Required CharField for last name
+email: Unique EmailField used as the login username
+password: Inherited from AbstractUser (handled automatically by Django)
+The model uses email as the primary authentication field and includes helper methods for displaying the user's full name.
