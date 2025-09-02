@@ -8,11 +8,9 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', main_views.home, name='home'),
     path('about/', main_views.about, name='about'),
-    path('login/', main_views.login_view, name='login'),
-    path('signup/', main_views.signup_view, name='signup'),
     path('news/', main_views.news_view, name='news'),
     # Future app URLs will go here
-    # path('accounts/', include('accounts.urls')),
+    path('accounts/', include('accounts.urls')),
     # path('dashboard/', include('dashboard.urls')),
     # path('ai/', include('ai_agent.urls')),
 ]
