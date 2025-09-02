@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Latest News - AI News Tracker{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/news.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="news-hero">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl lg:text-5xl font-bold text-news-primary mb-4">Latest News</h1>
+            <p class="text-xl text-news-secondary">Stay updated with AI-curated news from around the world</p>
+        </div>
+        
+        <!-- Search and Filters -->
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <div class="flex flex-col lg:flex-row gap-4">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input type="text" placeholder="Search news..." 
+                                   class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-ai-gradient-start focus:border-transparent">
+                            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <div class="flex gap-3">
+                        <select class="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-ai-gradient-start focus:border-transparent">
+                            <option>All Categories</option>
+                            <option>Technology</option>
+                            <option>Science</option>
+                            <option>Business</option>
+                            <option>Politics</option>
+                            <option>Sports</option>
+                        </select>
+                        <button class="btn-primary">
+                            <i class="fas fa-filter mr-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- News Grid -->
+<section class="py-12 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Featured Article -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold text-news-primary mb-6">Featured Story</h2>
+            <article class="featured-article">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="article-image">
+                        <img src="https://via.placeholder.com/600x400" alt="Featured news" class="w-full h-full object-cover rounded-xl">
+                    </div>
+                    <div class="article-content">
+                        <div class="article-meta">
+                            <span class="category-tag">Technology</span>
+                            <span class="article-time">2 hours ago</span>
+                        </div>
+                        <h3 class="article-title-large">
+                            Breakthrough in AI Technology Promises to Transform Healthcare Industry
+                        </h3>
+                        <p class="article-excerpt">
+                            A revolutionary AI system has been developed that can diagnose diseases with 95% accuracy, 
+                            potentially revolutionizing how we approach medical care and early detection...
+                        </p>
+                        <div class="article-actions">
+                            <a href="#" class="btn-secondary">Read Full Article</a>
+                            <button class="action-btn">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                            <button class="action-btn">
+                                <i class="fas fa-share"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+        
+        <!-- News Grid -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-news-primary mb-6">Latest Stories</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- News Card 1 -->
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="https://via.placeholder.com/400x250" alt="News" class="w-full h-48 object-cover">
+                        <div class="news-overlay">
+                            <button class="overlay-btn">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <span class="category-tag bg-blue-100 text-blue-600">AI Research</span>
+                            <span class="news-time">4 hours ago</span>
+                        </div>
+                        <h3 class="news-title">Machine Learning Advances in Natural Language Processing</h3>
+                        <p class="news-excerpt">New developments in NLP are making AI communication more human-like...</p>
+                        <div class="news-footer">
+                            <span class="news-source">TechNews</span>
+                            <div class="news-actions">
+                                <button class="action-btn-small">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                                <button class="action-btn-small">
+                                    <i class="fas fa-comments"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- News Card 2 -->
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="https://via.placeholder.com/400x250" alt="News" class="w-full h-48 object-cover">
+                        <div class="news-overlay">
+                            <button class="overlay-btn">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <span class="category-tag bg-green-100 text-green-600">Science</span>
+                            <span class="news-time">6 hours ago</span>
+                        </div>
+                        <h3 class="news-title">Climate Change Solutions Powered by Artificial Intelligence</h3>
+                        <p class="news-excerpt">AI algorithms are helping scientists model climate patterns...</p>
+                        <div class="news-footer">
+                            <span class="news-source">Science Daily</span>
+                            <div class="news-actions">
+                                <button class="action-btn-small">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                                <button class="action-btn-small">
+                                    <i class="fas fa-comments"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- News Card 3 -->
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="https://via.placeholder.com/400x250" alt="News" class="w-full h-48 object-cover">
+                        <div class="news-overlay">
+                            <button class="overlay-btn">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <span class="category-tag bg-purple-100 text-purple-600">Business</span>
+                            <span class="news-time">8 hours ago</span>
+                        </div>
+                        <h3 class="news-title">Tech Giants Invest Billions in AI Development</h3>
+                        <p class="news-excerpt">Major technology companies announce massive investments...</p>
+                        <div class="news-footer">
+                            <span class="news-source">Business Wire</span>
+                            <div class="news-actions">
+                                <button class="action-btn-small">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                                <button class="action-btn-small">
+                                    <i class="fas fa-comments"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- More cards... -->
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="https://via.placeholder.com/400x250" alt="News" class="w-full h-48 object-cover">
+                        <div class="news-overlay">
+                            <button class="overlay-btn">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <span class="category-tag bg-red-100 text-red-600">Security</span>
+                            <span class="news-time">1 day ago</span>
+                        </div>
+                        <h3 class="news-title">AI Security: Protecting Against Deepfakes and Misinformation</h3>
+                        <p class="news-excerpt">New security measures are being developed to combat AI-generated threats...</p>
+                        <div class="news-footer">
+                            <span class="news-source">CyberNews</span>
+                            <div class="news-actions">
+                                <button class="action-btn-small">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                                <button class="action-btn-small">
+                                    <i class="fas fa-comments"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="https://via.placeholder.com/400x250" alt="News" class="w-full h-48 object-cover">
+                        <div class="news-overlay">
+                            <button class="overlay-btn">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <span class="category-tag bg-yellow-100 text-yellow-600">Innovation</span>
+                            <span class="news-time">1 day ago</span>
+                        </div>
+                        <h3 class="news-title">Robotics and AI: The Future of Automation</h3>
+                        <p class="news-excerpt">How robotics combined with AI is reshaping industries...</p>
+                        <div class="news-footer">
+                            <span class="news-source">Innovation Today</span>
+                            <div class="news-actions">
+                                <button class="action-btn-small">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                                <button class="action-btn-small">
+                                    <i class="fas fa-comments"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                
+                <article class="news-card">
+                    <div class="news-image">
+                        <img src="https://via.placeholder.com/400x250" alt="News" class="w-full h-48 object-cover">
+                        <div class="news-overlay">
+                            <button class="overlay-btn">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <span class="category-tag bg-indigo-100 text-indigo-600">Education</span>
+                            <span class="news-time">2 days ago</span>
+                        </div>
+                        <h3 class="news-title">AI in Education: Personalized Learning Experiences</h3>
+                        <p class="news-excerpt">Educational institutions are adopting AI to create personalized curricula...</p>
+                        <div class="news-footer">
+                            <span class="news-source">EduTech</span>
+                            <div class="news-actions">
+                                <button class="action-btn-small">
+                                    <i class="fas fa-share"></i>
+                                </button>
+                                <button class="action-btn-small">
+                                    <i class="fas fa-comments"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+        
+        <!-- Load More -->
+        <div class="text-center">
+            <button class="btn-secondary btn-large">
+                <i class="fas fa-plus mr-2"></i>Load More Articles
+            </button>
+        </div>
+    </div>
+</section>
+{% endblock %}

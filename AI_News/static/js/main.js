@@ -10,9 +10,52 @@ document.addEventListener('DOMContentLoaded', function() {
             mobileMenu.classList.toggle('hidden');
             const icon = mobileMenuBtn.querySelector('i');
             if (mobileMenu.classList.contains('hidden')) {
-                icon.className = 'fas fa-bars text-xl';
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
             } else {
-                icon.className = 'fas fa-times text-xl';
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+        });
+    }
+    
+    // Password toggle functionality
+    window.togglePassword = function(inputId) {
+        const passwordInput = document.getElementById(inputId);
+        const toggleBtn = passwordInput.nextElementSibling;
+        const icon = toggleBtn.querySelector('i');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    };
+    
+    // Password strength checker
+    const passwordInput = document.getElementById('password');
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            const strengthBar = document.querySelector('.strength-bar');
+            const strengthText = document.querySelector('.strength-text');
+            
+            if (strengthBar && strengthText) {
+                const strength = calculatePasswordStrength(password);
+                strengthBar.style.width = strength.percentage + '%';
+                strengthText.textContent = strength.text;
+                
+                if (strength.percentage < 30) {
+                    strengthBar.style.background = '#ef4444';
+                } else if (strength.percentage < 70) {
+                    strengthBar.style.background = '#f59e0b';
+                } else {
+                    strengthBar.style.background = '#10b981';
+                }
             }
         });
     }
@@ -77,6 +120,16 @@ document.addEventListener('DOMContentLoaded', function() {
             this.style.transform = 'translateY(0) scale(1)';
         });
     });
+
+    // Form validation
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            if (!validateForm(this)) {
+                e.preventDefault();
+            }
+        });
+    });
 });
 
 // Utility functions
@@ -103,3 +156,111 @@ window.addEventListener('scroll', debounce(function() {
         nav.style.background = 'rgba(255, 255, 255, 0.95)';
     }
 }, 16));
+
+// Password strength calculation
+function calculatePasswordStrength(password) {
+    let score = 0;
+    let feedback = [];
+    
+    if (password.length >= 8) score += 25;
+    else feedback.push('At least 8 characters');
+    
+    if (/[a-z]/.test(password)) score += 25;
+    else feedback.push('Lowercase letter');
+    
+    if (/[A-Z]/.test(password)) score += 25;
+    else feedback.push('Uppercase letter');
+    
+    if (/[0-9]/.test(password)) score += 25;
+    else feedback.push('Number');
+    
+    if (/[^A-Za-z0-9]/.test(password)) score += 10;
+    
+    let text = 'Weak';
+    if (score >= 70) text = 'Strong';
+    else if (score >= 40) text = 'Medium';
+    
+    return {
+        percentage: Math.min(score, 100),
+        text: text,
+        feedback: feedback
+    };
+}
+
+// Form validation
+function validateForm(form) {
+    let isValid = true;
+    const inputs = form.querySelectorAll('input[required]');
+    
+    inputs.forEach(input => {
+        if (!input.value.trim()) {
+            showError(input, 'This field is required');
+            isValid = false;
+        } else {
+            clearError(input);
+            
+            // Email validation
+            if (input.type === 'email' && !isValidEmail(input.value)) {
+                showError(input, 'Please enter a valid email address');
+                isValid = false;
+            }
+            
+            // Password confirmation
+            if (input.name === 'confirm_password') {
+                const password = form.querySelector('input[name="password"]');
+                if (password && input.value !== password.value) {
+                    showError(input, 'Passwords do not match');
+                    isValid = false;
+                }
+            }
+        }
+    });
+    
+    return isValid;
+}
+
+// Show error message
+function showError(input, message) {
+    input.classList.add('error');
+    
+    let errorDiv = input.parentNode.querySelector('.error-message');
+    if (!errorDiv) {
+        errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message';
+        input.parentNode.appendChild(errorDiv);
+    }
+    errorDiv.textContent = message;
+}
+
+// Clear error message
+function clearError(input) {
+    input.classList.remove('error');
+    const errorDiv = input.parentNode.querySelector('.error-message');
+    if (errorDiv) {
+        errorDiv.remove();
+    }
+}
+
+// Email validation
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+// Lazy loading for images
+if ('IntersectionObserver' in window) {
+    const imageObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                img.src = img.dataset.src;
+                img.classList.remove('lazy');
+                imageObserver.unobserve(img);
+            }
+        });
+    });
+    
+    document.querySelectorAll('img[data-src]').forEach(img => {
+        imageObserver.observe(img);
+    });
+}

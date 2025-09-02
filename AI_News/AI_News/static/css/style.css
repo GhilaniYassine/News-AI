@@ -1,5 +1,8 @@
+/* Import all component styles */
 @import url('home.css');
 @import url('about.css');
+@import url('news.css');
+@import url('auth.css');
 
 /* Base Styles */
 * {
@@ -29,41 +32,128 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Navigation Styles */
 .nav-link {
-    @apply text-news-secondary hover:text-news-primary transition-colors duration-300 font-medium px-3 py-2 rounded-lg flex items-center;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    color: #475569;
+    text-decoration: none;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.nav-link:hover {
+    color: #3b82f6;
+    background: #f1f5f9;
 }
 
 .nav-link.active {
-    @apply text-news-primary bg-news-primary/5;
+    color: #3b82f6;
+    background: #dbeafe;
 }
 
 .mobile-nav-link {
-    @apply block px-3 py-2 text-news-secondary hover:text-news-primary hover:bg-gray-50 transition-colors duration-300 rounded-lg;
+    display: block;
+    padding: 0.75rem 1rem;
+    color: #475569;
+    text-decoration: none;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.mobile-nav-link:hover {
+    color: #3b82f6;
+    background: #f1f5f9;
 }
 
 /* Button Styles */
 .btn-primary {
-    @apply bg-gradient-to-r from-ai-gradient-start to-ai-gradient-end text-white px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:shadow-lg hover:scale-105 inline-flex items-center;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    text-decoration: none;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(102, 126, 234, 0.4);
 }
 
 .btn-secondary {
-    @apply bg-white text-news-primary border-2 border-news-primary px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-news-primary hover:text-white inline-flex items-center;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: #475569;
+    text-decoration: none;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
 }
 
 .btn-white {
-    @apply bg-white text-news-primary px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:bg-gray-50 hover:shadow-lg inline-flex items-center;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: #667eea;
+    text-decoration: none;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.btn-white:hover {
+    background: #f8fafc;
+    transform: translateY(-1px);
 }
 
 .btn-large {
-    @apply px-8 py-4 text-lg;
+    padding: 1rem 2rem;
+    font-size: 1.125rem;
 }
 
 /* Card Styles */
 .feature-card {
-    @apply bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 text-center;
+    background: white;
+    padding: 2rem;
+    border-radius: 1.5rem;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
 }
 
 .feature-icon {
-    @apply w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6;
+    width: 4rem;
+    height: 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 1rem;
+    margin: 0 auto 1.5rem;
 }
 
 /* Animations */
@@ -89,6 +179,14 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width: 768px) {
     .text-5xl { font-size: 2.5rem; }
     .text-6xl { font-size: 3rem; }
+    .btn-large {
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .feature-card {
+        padding: 1.5rem;
+    }
 }
 
 /* Reading Comfort */
@@ -134,4 +232,37 @@ html {
 
 ::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .floating-element,
+    .feature-card,
+    .btn-primary,
+    .btn-secondary,
+    .nav-link {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* Focus States */
+.btn-primary:focus,
+.btn-secondary:focus,
+.nav-link:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+/* Print Styles */
+@media print {
+    .floating-element {
+        animation: none;
+    }
+    
+    .btn-primary,
+    .btn-secondary {
+        background: #475569 !important;
+        color: white !important;
+    }
 }
