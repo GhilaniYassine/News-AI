@@ -69,3 +69,4 @@ def can_access_premium_content(user):
         user.is_staff or 
         user.is_superuser
     )
+

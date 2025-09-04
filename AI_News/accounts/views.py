@@ -9,7 +9,6 @@ from .models import CustomUser
 from accounts.permissions import vip_required
 
 
-    
 class SignUpView(CreateView):
     model = CustomUser
     form_class = CustomUserCreationForm
@@ -38,24 +37,28 @@ class SignUpView(CreateView):
 class CustomLoginView(LoginView):
     form_class = CustomAuthenticationForm
     template_name = 'login.html'
-    success_url = reverse_lazy('dashboard')
+
+    def get_success_url(self):
+        user = self.request.user
+        # Check if user is VIP role
+        if user.role == 'vip':
+            return reverse_lazy('dashboard')
+        else:
+            # Default to client dashboard for all other users
+            return reverse_lazy('client_dashboard')
 
     def form_valid(self, form):
-        remember_me = form.cleaned_data.get('remember_me')
-        
-        if not remember_me:
-            # Set session to expire when browser closes
-            self.request.session.set_expiry(0)
-        else:
-            # Keep session for 30 days
-            self.request.session.set_expiry(30 * 24 * 60 * 60)
-        
+        # Set session expiry for 30 days
+        self.request.session.set_expiry(30 * 24 * 60 * 60)
+        # Add success message
         messages.success(self.request, f'Welcome back, {form.get_user().first_name}!')
+        # Call parent form_valid to handle login and redirect
         return super().form_valid(form)
 
     def form_invalid(self, form):
         messages.error(self.request, 'Invalid email or password. Please try again.')
         return super().form_invalid(form)
+
 @vip_required
 def dashboard_view(request):
     """Dashboard view for authenticated users"""
@@ -66,3 +69,13 @@ def dashboard_view(request):
         'user': request.user,
     }
     return render(request, 'dashboard.html', context)
+
+
+def client_dashboard_view(request):
+    """Dashboard view for authenticated users"""
+    context = {
+        'user': request.user,
+    }
+    return render(request, 'client_dashboard.html', context)
+
+
