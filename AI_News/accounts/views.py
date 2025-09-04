@@ -6,7 +6,10 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView
 from .forms import CustomUserCreationForm, CustomAuthenticationForm
 from .models import CustomUser
+from accounts.permissions import vip_required
 
+
+    
 class SignUpView(CreateView):
     model = CustomUser
     form_class = CustomUserCreationForm
@@ -53,7 +56,7 @@ class CustomLoginView(LoginView):
     def form_invalid(self, form):
         messages.error(self.request, 'Invalid email or password. Please try again.')
         return super().form_invalid(form)
-
+@vip_required
 def dashboard_view(request):
     """Dashboard view for authenticated users"""
     if not request.user.is_authenticated:
