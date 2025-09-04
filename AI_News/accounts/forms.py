@@ -39,11 +39,7 @@ class CustomUserCreationForm(UserCreationForm):
             'placeholder': 'Confirm your password'
         })
     )
-    terms = forms.BooleanField(
-        required=True,
-        error_messages={'required': 'You must accept the terms and conditions.'}
-    )
-    newsletter = forms.BooleanField(required=False)
+ 
 
     class Meta:
         model = CustomUser
@@ -79,7 +75,6 @@ class CustomAuthenticationForm(AuthenticationForm):
             'placeholder': 'Enter your password'
         })
     )
-    remember_me = forms.BooleanField(required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
