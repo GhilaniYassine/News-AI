@@ -7,8 +7,8 @@ class CustomUserAdmin(UserAdmin):
     """Custom User Admin with role management"""
     
     # Fields to display in the user list
-    list_display = ('email', 'first_name', 'last_name', 'role', 'is_staff', 'is_active', 'date_joined')
-    list_filter = ('role', 'is_staff', 'is_active', 'date_joined')
+    list_display = ('email', 'first_name', 'last_name', 'role','is_active', 'date_joined')
+    list_filter = ('role','is_active', 'date_joined')
     search_fields = ('email', 'first_name', 'last_name')
     ordering = ('email',)
     

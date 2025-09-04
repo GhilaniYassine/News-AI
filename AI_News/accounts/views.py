@@ -73,6 +73,8 @@ def dashboard_view(request):
 
 def client_dashboard_view(request):
     """Dashboard view for authenticated users"""
+    if not request.user.is_authenticated:
+        return redirect('login')
     context = {
         'user': request.user,
     }
