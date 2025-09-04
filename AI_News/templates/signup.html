@@ -164,6 +164,10 @@
                             <p>Already have an account? 
                                 <a href="{% url 'login' %}" class="auth-link">Sign in</a>
                             </p>
+                            <p class="mt-2 text-sm">
+                                Forgot your password? 
+                                <a href="{% url 'password_reset' %}" class="text-news-secondary hover:text-news-primary transition-colors">Reset it here</a>
+                            </p>
                         </div>
                     </form>
                 </div>
@@ -172,7 +176,7 @@
     </div>
 </section>
 
-<script>
+<script></script>
 function redirectToLogin() {
     window.location.href = "{% url 'login' %}";
 }
