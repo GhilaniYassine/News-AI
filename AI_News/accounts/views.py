@@ -61,7 +61,7 @@ class CustomLoginView(LoginView):
 
 @vip_required
 def dashboard_view(request):
-    """Dashboard view for authenticated users"""
+    """Dashboard view for VIP users only"""
     if not request.user.is_authenticated:
         return redirect('login')
     
@@ -72,9 +72,15 @@ def dashboard_view(request):
 
 
 def client_dashboard_view(request):
-    """Dashboard view for authenticated users"""
+    """Dashboard view for non-VIP users only"""
     if not request.user.is_authenticated:
         return redirect('login')
+    
+    # Restrict VIP users from accessing client dashboard
+    if request.user.role == 'vip':
+        messages.warning(request, 'Access denied. VIP users should use the VIP dashboard.')
+        return redirect('dashboard')
+    
     context = {
         'user': request.user,
     }
