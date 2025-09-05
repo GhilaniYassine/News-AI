@@ -29,24 +29,24 @@
             <div class="auth-visual-side">
                 <div class="auth-visual-content">
                     <div class="visual-icon">
-                        <i class="fas fa-rocket text-4xl text-white/80"></i>
+                        <i class="fas fa-rocket text-5xl text-white"></i>
                     </div>
-                    <h2 class="text-2xl font-bold text-white mb-2">Join AI News</h2>
-                    <p class="text-white/80 text-sm leading-relaxed mb-3">
+                    <h2 class="text-3xl font-bold text-white mb-4">Join AI News</h2>
+                    <p class="text-white/90 text-base leading-relaxed mb-8 text-center">
                         Start your journey with intelligent news curation.
                     </p>
                     <div class="visual-features">
                         <div class="feature-item">
-                            <i class="fas fa-star text-white/60 mr-2 text-sm"></i>
-                            <span class="text-white/80 text-sm">Free forever</span>
+                            <i class="fas fa-star text-white/70 mr-3 text-base"></i>
+                            <span class="text-white text-base font-medium">Free forever</span>
                         </div>
                         <div class="feature-item">
-                            <i class="fas fa-star text-white/60 mr-2 text-sm"></i>
-                            <span class="text-white/80 text-sm">No ads</span>
+                            <i class="fas fa-star text-white/70 mr-3 text-base"></i>
+                            <span class="text-white text-base font-medium">No ads</span>
                         </div>
                         <div class="feature-item">
-                            <i class="fas fa-star text-white/60 mr-2 text-sm"></i>
-                            <span class="text-white/80 text-sm">Privacy protected</span>
+                            <i class="fas fa-star text-white/70 mr-3 text-base"></i>
+                            <span class="text-white text-base font-medium">Privacy protected</span>
                         </div>
                     </div>
                 </div>
@@ -176,22 +176,116 @@
     </div>
 </section>
 
-<script></script>
+<script>
+// Toggle password visibility
+function togglePassword(fieldId) {
+    const field = document.getElementById(fieldId);
+    const toggle = field.parentElement.querySelector('.password-toggle i');
+    
+    if (field.type === 'password') {
+        field.type = 'text';
+        toggle.classList.remove('fa-eye');
+        toggle.classList.add('fa-eye-slash');
+    } else {
+        field.type = 'password';
+        toggle.classList.remove('fa-eye-slash');
+        toggle.classList.add('fa-eye');
+    }
+}
+
+// Password strength checker
+function checkPasswordStrength(password) {
+    let strength = 0;
+    const checks = {
+        length: password.length >= 8,
+        lowercase: /[a-z]/.test(password),
+        uppercase: /[A-Z]/.test(password),
+        numbers: /\d/.test(password),
+        symbols: /[^A-Za-z0-9]/.test(password)
+    };
+    
+    strength = Object.values(checks).filter(Boolean).length;
+    return { strength, checks };
+}
+
+// Update password strength indicator
+function updatePasswordStrength() {
+    const passwordField = document.getElementById('{{ form.password1.id_for_label }}');
+    const strengthBar = document.querySelector('.strength-bar');
+    const strengthText = document.querySelector('.strength-text');
+    
+    if (!passwordField || !strengthBar || !strengthText) return;
+    
+    const password = passwordField.value;
+    const { strength } = checkPasswordStrength(password);
+    
+    const strengthLevels = ['Very Weak', 'Weak', 'Fair', 'Good', 'Strong'];
+    const strengthColors = ['#ef4444', '#f59e0b', '#eab308', '#22c55e', '#16a34a'];
+    
+    if (password.length === 0) {
+        strengthBar.style.width = '0%';
+        strengthBar.style.backgroundColor = '#e5e7eb';
+        strengthText.textContent = 'Password strength';
+        return;
+    }
+    
+    const percentage = (strength / 5) * 100;
+    strengthBar.style.width = percentage + '%';
+    strengthBar.style.backgroundColor = strengthColors[strength - 1] || strengthColors[0];
+    strengthText.textContent = strengthLevels[strength - 1] || strengthLevels[0];
+}
+
+// Redirect to login page
 function redirectToLogin() {
     window.location.href = "{% url 'login' %}";
 }
 
-// Show success modal if signup was successful
-{% if messages %}
-    {% for message in messages %}
-        {% if message.tags == 'success' %}
-            document.addEventListener('DOMContentLoaded', function() {
-                document.getElementById('success-modal').classList.remove('hidden');
-                document.querySelector('#success-modal .transform').classList.remove('scale-95');
-                document.querySelector('#success-modal .transform').classList.add('scale-100');
-            });
-        {% endif %}
-    {% endfor %}
-{% endif %}
+// Initialize form functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Add password strength checking
+    const passwordField = document.getElementById('{{ form.password1.id_for_label }}');
+    if (passwordField) {
+        passwordField.addEventListener('input', updatePasswordStrength);
+    }
+    
+    // Handle form submission
+    const form = document.getElementById('signup-form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating Account...';
+            }
+        });
+    }
+    
+    // Show success modal if signup was successful
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.tags == 'success' %}
+                const modal = document.getElementById('success-modal');
+                const modalContent = document.querySelector('#success-modal .transform');
+                if (modal && modalContent) {
+                    modal.classList.remove('hidden');
+                    setTimeout(() => {
+                        modalContent.classList.remove('scale-95');
+                        modalContent.classList.add('scale-100');
+                    }, 10);
+                }
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    
+    // Handle social auth buttons (placeholder functionality)
+    const socialButtons = document.querySelectorAll('.btn-social');
+    socialButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Social auth not implemented yet');
+            // TODO: Implement social authentication
+        });
+    });
+});
 </script>
 {% endblock %}

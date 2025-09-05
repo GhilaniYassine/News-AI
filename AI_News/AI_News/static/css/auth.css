@@ -332,27 +332,23 @@
     justify-content: center;
     position: relative;
     overflow: hidden;
-}
-
-.auth-visual-side::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="pattern" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23pattern)"/></svg>');
+    min-height: 100%;
 }
 
 .auth-visual-content {
     text-align: center;
     position: relative;
     z-index: 1;
-    max-width: 300px;
+    max-width: 320px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
 .visual-icon {
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
     animation: float 3s ease-in-out infinite;
 }
 
@@ -366,18 +362,17 @@
 }
 
 .visual-features {
-    margin-top: 1.5rem;
-    text-align: left;
-    max-width: 300px;
-    margin-left: auto;
-    margin-right: auto;
-    space-y: 0.75rem;
+    margin-top: 2rem;
+    width: 100%;
+    max-width: 280px;
 }
 
 .feature-item {
     display: flex;
     align-items: center;
-    margin-bottom: 0.75rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+    text-align: center;
 }
 
 /* Responsive Design */
