@@ -113,8 +113,8 @@
         <p class="message">You have been successfully logged out. Thank you for using AI News!</p>
         
         <div class="btn-container">
-            <a href="login.html" class="btn btn-primary">Login Again</a>
-            <a href="index.html" class="btn btn-secondary">Go Home</a>
+            <a href="{% url 'login' %}" class="btn btn-primary">Login Again</a>
+            <a href="/" class="btn btn-secondary">Go Home</a>
         </div>
     </div>
 
@@ -125,7 +125,7 @@
         
         // Optional: Auto redirect after 5 seconds
         setTimeout(() => {
-            // window.location.href = 'index.html';
+            // window.location.href = '/';
         }, 5000);
     </script>
 </body>
