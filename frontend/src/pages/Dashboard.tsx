@@ -1,0 +1,123 @@
+import React, { useState, useEffect } from 'react';
+import { Navigate } from 'react-router-dom';
+import { MessageSquare, Filter, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { useUI } from '@/context/UIContext';
+import { getAllNewsletters, Newsletter } from '@/utils/fakeApi';
+import NewsletterList from '@/components/NewsletterList';
+import ChatPanel from '@/components/ChatPanel';
+import AISidePanel from '@/components/AISidePanel';
+import NavBar from '@/components/NavBar';
+
+const Dashboard: React.FC = () => {
+  const { isAuthenticated } = useAuth();
+  const { isChatOpen, toggleChat } = useUI();
+  const [newsletters] = useState<Newsletter[]>(getAllNewsletters());
+  const [selectedNewsletter, setSelectedNewsletter] = useState<Newsletter | null>(null);
+  const [activeFilter, setActiveFilter] = useState<string>('All');
+
+  const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment'];
+
+  const filteredNewsletters = activeFilter === 'All' 
+    ? newsletters 
+    : newsletters.filter(n => n.category === activeFilter);
+
+  // Keyboard shortcut for chat
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.shiftKey && e.key === 'C') {
+        e.preventDefault();
+        toggleChat();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleChat]);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const handleReadNewsletter = (newsletter: Newsletter) => {
+    setSelectedNewsletter(newsletter);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <NavBar />
+      
+      <div className="pt-16">
+        {/* Top Bar */}
+        <div className="border-b border-border bg-surface/50 backdrop-blur-sm sticky top-16 z-40">
+          <div className="content-width py-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <h1 className="text-2xl font-bold text-white">Your Newsletters</h1>
+                
+                {/* Filter Chips */}
+                <div className="flex gap-2 overflow-x-auto">
+                  {categories.map((category) => (
+                    <button
+                      key={category}
+                      onClick={() => setActiveFilter(category)}
+                      className={`px-3 py-1 text-sm rounded-full whitespace-nowrap transition-all ${
+                        activeFilter === category
+                          ? 'bg-accent text-white'
+                          : 'bg-surface text-text-muted hover:bg-accent/20 hover:text-accent'
+                      }`}
+                    >
+                      {category}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Chat Toggle */}
+              <Button
+                variant="pill"
+                onClick={toggleChat}
+                className="group"
+              >
+                <MessageSquare className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                <span className="hidden sm:inline">Press to Chat</span>
+                <div className="w-2 h-2 bg-accent-2 rounded-full animate-pulse-soft"></div>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex">
+          {/* Content Area */}
+          <div className={`flex-1 transition-all duration-300 ${isChatOpen ? 'w-2/3' : 'w-full'}`}>
+            <div className="content-width py-8">
+              <NewsletterList 
+                newsletters={filteredNewsletters}
+                onRead={handleReadNewsletter}
+              />
+            </div>
+          </div>
+
+          {/* Right Panel */}
+          <div className={`transition-all duration-300 ${isChatOpen ? 'w-1/3' : 'w-0'} overflow-hidden`}>
+            {isChatOpen ? <ChatPanel /> : <AISidePanel />}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Chat Overlay */}
+      {isChatOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => toggleChat()} />
+          <div className="absolute right-0 top-0 h-full w-full max-w-md">
+            <ChatPanel />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Dashboard;
