@@ -68,16 +68,11 @@ describe('Dashboard', () => {
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 
-  it('refetches with the selected category when a filter chip is clicked', async () => {
+  it('fetches with the category from the URL search param (set by AppLayout\'s nav rail)', async () => {
     vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
     vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
 
-    const user = userEvent.setup();
-    render(<Dashboard />);
-
-    await waitFor(() => expect(newsApi.list).toHaveBeenCalledWith({ category: 'All' }));
-
-    await user.click(screen.getByRole('button', { name: 'Science' }));
+    render(<Dashboard />, { route: '/dashboard?category=Science' });
 
     await waitFor(() => expect(newsApi.list).toHaveBeenCalledWith({ category: 'Science' }));
   });
@@ -91,16 +86,21 @@ describe('Dashboard', () => {
     await waitFor(() => expect(newsApi.list).toHaveBeenCalledWith({ category: 'World' }));
   });
 
-  it('fetches the saved list when the Saved chip is clicked', async () => {
-    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+  it('does not override a category already specified in the URL with the user\'s preference', async () => {
+    vi.mocked(authApi.me).mockResolvedValue({ ...AUTHENTICATED_USER, preferred_categories: ['World'] });
     vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    render(<Dashboard />, { route: '/dashboard?category=Science' });
+
+    await waitFor(() => expect(newsApi.list).toHaveBeenCalledWith({ category: 'Science' }));
+    expect(newsApi.list).not.toHaveBeenCalledWith({ category: 'World' });
+  });
+
+  it('fetches the saved list when the URL category is Saved', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
     vi.mocked(newsApi.listSaved).mockResolvedValue({ count: 1, newsletters: [{ ...SAMPLE_NEWSLETTER, isSaved: true }] });
 
-    const user = userEvent.setup();
-    render(<Dashboard />);
-
-    await waitFor(() => expect(newsApi.list).toHaveBeenCalled());
-    await user.click(screen.getByRole('button', { name: /saved/i }));
+    render(<Dashboard />, { route: '/dashboard?category=Saved' });
 
     expect(await screen.findByText('A real headline')).toBeInTheDocument();
     expect(newsApi.listSaved).toHaveBeenCalled();
@@ -179,25 +179,6 @@ describe('Dashboard', () => {
     // If Shift+C had hijacked the keystroke and toggled the panel closed,
     // this input would have unmounted mid-typing.
     expect(screen.getAllByPlaceholderText(/ask about news/i)[0]).toBeInTheDocument();
-  });
-
-  it('reports the active filter chip via aria-pressed', async () => {
-    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
-    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
-
-    const user = userEvent.setup();
-    render(<Dashboard />);
-
-    await waitFor(() => expect(newsApi.list).toHaveBeenCalled());
-    const allChip = screen.getByRole('button', { name: 'All' });
-    const scienceChip = screen.getByRole('button', { name: 'Science' });
-    expect(allChip).toHaveAttribute('aria-pressed', 'true');
-    expect(scienceChip).toHaveAttribute('aria-pressed', 'false');
-
-    await user.click(scienceChip);
-
-    expect(allChip).toHaveAttribute('aria-pressed', 'false');
-    expect(scienceChip).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('closes the chat panel when Escape is pressed', async () => {

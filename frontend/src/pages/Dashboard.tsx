@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { MessageSquare, Filter, Sparkles, Bookmark } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUI } from '@/context/UIContext';
@@ -9,17 +10,18 @@ import { newsApi, Newsletter } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { isTypingTarget } from '@/lib/keyboard';
+import { SAVED_FILTER } from '@/lib/categories';
 import NewsletterList from '@/components/NewsletterList';
 import NewsletterListSkeleton from '@/components/NewsletterListSkeleton';
 import ArticleDialog from '@/components/ArticleDialog';
 import ChatPanel from '@/components/ChatPanel';
 import AISidePanel from '@/components/AISidePanel';
 
-const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'];
-const SAVED_FILTER = 'Saved';
-
 // Auth gating lives in <ProtectedRoute>, which wraps this page's route - by
 // the time Dashboard renders, isAuthenticated is already guaranteed true.
+// Category filtering is driven by AppLayout's nav rail via the ?category=
+// URL param, rather than local state, so it's bookmarkable/shareable and
+// survives a refresh.
 const Dashboard: React.FC = () => {
   useDocumentTitle('Dashboard | PulseWave News AI');
 
@@ -27,20 +29,24 @@ const Dashboard: React.FC = () => {
   const { isChatOpen, toggleChat } = useUI();
   const { isOpen: isPaletteOpen } = useCommandPalette();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedNewsletter, setSelectedNewsletter] = useState<Newsletter | null>(null);
-  const [activeFilter, setActiveFilter] = useState<string>('All');
   const [pendingSaveIds, setPendingSaveIds] = useState<Set<string>>(new Set());
   const appliedPreferenceRef = useRef(false);
 
+  const activeFilter = searchParams.get('category') ?? 'All';
+
   // Default the feed to the user's first preferred category on first load,
-  // without overriding a filter they've since picked themselves.
+  // without overriding a filter they've since picked themselves - including
+  // one already specified via the URL (e.g. a bookmark or the command
+  // palette), not just one picked by clicking the rail.
   useEffect(() => {
     if (appliedPreferenceRef.current) return;
-    if (user && user.preferred_categories.length > 0) {
-      setActiveFilter(user.preferred_categories[0]);
+    if (user && user.preferred_categories.length > 0 && !searchParams.get('category')) {
+      setSearchParams({ category: user.preferred_categories[0] }, { replace: true });
     }
     if (user) appliedPreferenceRef.current = true;
-  }, [user]);
+  }, [user, searchParams, setSearchParams]);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['articles', activeFilter],
@@ -102,6 +108,12 @@ const Dashboard: React.FC = () => {
     setSelectedNewsletter(newsletter);
   };
 
+  const heading = activeFilter === SAVED_FILTER
+    ? 'Saved Articles'
+    : activeFilter === 'All'
+      ? 'Your Newsletters'
+      : `${activeFilter} News`;
+
   return (
     <>
       <div>
@@ -109,39 +121,7 @@ const Dashboard: React.FC = () => {
         <div className="border-b border-border bg-surface/50 backdrop-blur-sm">
           <div className="content-width py-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <h1 className="text-2xl font-bold text-white">Your Newsletters</h1>
-
-                {/* Filter Chips */}
-                <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Filter articles by category">
-                  {categories.map((category) => (
-                    <button
-                      key={category}
-                      onClick={() => setActiveFilter(category)}
-                      aria-pressed={activeFilter === category}
-                      className={`px-3 py-1 text-sm rounded-full whitespace-nowrap transition-all ${
-                        activeFilter === category
-                          ? 'bg-accent text-white'
-                          : 'bg-surface text-text-muted hover:bg-accent/20 hover:text-accent'
-                      }`}
-                    >
-                      {category}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => setActiveFilter(SAVED_FILTER)}
-                    aria-pressed={activeFilter === SAVED_FILTER}
-                    className={`flex items-center gap-1 px-3 py-1 text-sm rounded-full whitespace-nowrap transition-all ${
-                      activeFilter === SAVED_FILTER
-                        ? 'bg-accent text-white'
-                        : 'bg-surface text-text-muted hover:bg-accent/20 hover:text-accent'
-                    }`}
-                  >
-                    <Bookmark className="w-3 h-3" />
-                    Saved
-                  </button>
-                </div>
-              </div>
+              <h1 className="text-2xl font-bold text-foreground">{heading}</h1>
 
               {/* Chat Toggle */}
               <Button

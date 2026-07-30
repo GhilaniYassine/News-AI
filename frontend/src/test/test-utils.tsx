@@ -18,7 +18,13 @@ interface WrapperProps {
   children: ReactNode;
 }
 
-function renderWithProviders(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
+interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper'> {
+  /** Starting URL for MemoryRouter, e.g. '/dashboard?category=Science'. */
+  route?: string;
+}
+
+function renderWithProviders(ui: ReactElement, options?: RenderWithProvidersOptions) {
+  const { route = '/', ...renderOptions } = options ?? {};
   const queryClient = createTestQueryClient();
 
   function Wrapper({ children }: WrapperProps) {
@@ -26,14 +32,14 @@ function renderWithProviders(ui: ReactElement, options?: Omit<RenderOptions, 'wr
       <QueryClientProvider client={queryClient}>
         <UIProvider>
           <CommandPaletteProvider>
-            <MemoryRouter>{children}</MemoryRouter>
+            <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
           </CommandPaletteProvider>
         </UIProvider>
       </QueryClientProvider>
     );
   }
 
-  return render(ui, { wrapper: Wrapper, ...options });
+  return render(ui, { wrapper: Wrapper, ...renderOptions });
 }
 
 export * from '@testing-library/react';

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
-import { LogOut, Newspaper, Search, Settings as SettingsIcon } from 'lucide-react';
+import { Link, Outlet, useLocation, useSearchParams } from 'react-router-dom';
+import { Bookmark, LogOut, Newspaper, Search, Settings as SettingsIcon } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -21,13 +21,19 @@ import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommandPalette } from '@/context/CommandPaletteContext';
+import { CATEGORIES, SAVED_FILTER } from '@/lib/categories';
 
 const AppLayout: React.FC = () => {
   const { logout } = useAuth();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { open: openPalette } = useCommandPalette();
 
+  const isDashboard = location.pathname === '/dashboard';
+  const activeCategory = searchParams.get('category') ?? 'All';
+
   const isActive = (path: string) => location.pathname === path;
+  const isCategoryActive = (category: string) => isDashboard && activeCategory === category;
 
   return (
     <SidebarProvider>
@@ -40,11 +46,21 @@ const AppLayout: React.FC = () => {
             <SidebarGroupLabel>News</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
+                {CATEGORIES.map((category) => (
+                  <SidebarMenuItem key={category}>
+                    <SidebarMenuButton asChild isActive={isCategoryActive(category)}>
+                      <Link to={category === 'All' ? '/dashboard' : `/dashboard?category=${encodeURIComponent(category)}`}>
+                        <Newspaper />
+                        <span>{category}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive={isActive('/dashboard')}>
-                    <Link to="/dashboard">
-                      <Newspaper />
-                      <span>Feed</span>
+                  <SidebarMenuButton asChild isActive={isCategoryActive(SAVED_FILTER)}>
+                    <Link to={`/dashboard?category=${SAVED_FILTER}`}>
+                      <Bookmark />
+                      <span>Saved</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
