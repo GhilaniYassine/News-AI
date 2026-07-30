@@ -15,9 +15,11 @@ const Hero: React.FC = () => {
   };
 
   // Public landing page, so this hits the AllowAny /api/articles/ endpoint
-  // (newest-first) rather than showing static copy labeled "Live".
+  // (newest-first) rather than showing static copy labeled "Live". Shares a
+  // query key with TrendingCarousel's identical call further down the page,
+  // so TanStack Query dedupes it into a single request instead of two.
   const { data } = useQuery({
-    queryKey: ['landing-headlines'],
+    queryKey: ['landing-articles'],
     queryFn: () => newsApi.list({}),
     staleTime: 5 * 60 * 1000,
   });
