@@ -157,6 +157,7 @@ const ChatPanel: React.FC = () => {
             variant="hero"
             size="sm"
             disabled={!inputMessage.trim() || isTyping}
+            aria-label="Send message"
           >
             <Send className="w-4 h-4" />
           </Button>

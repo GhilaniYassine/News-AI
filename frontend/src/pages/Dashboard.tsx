@@ -24,6 +24,7 @@ const Dashboard: React.FC = () => {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['articles', activeFilter],
     queryFn: () => newsApi.list({ category: activeFilter }),
+    enabled: isAuthenticated,
   });
 
   const filteredNewsletters = data?.newsletters ?? [];
