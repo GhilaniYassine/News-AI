@@ -3,18 +3,15 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Eye, EyeOff, ArrowRight, Check } from 'lucide-react';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import TopicPicker from '@/components/TopicPicker';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { ApiError } from '@/lib/api';
-
-const topicsOptions = [
-  'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'
-];
 
 const signupSchema = z
   .object({
@@ -254,40 +251,12 @@ const Signup: React.FC = () => {
               name="topics"
               render={({ field }) => (
                 <FormItem>
-                  <fieldset className="border-0 p-0 m-0">
-                    <legend className="block text-sm font-medium text-foreground mb-3 p-0">
-                      Topics of Interest
-                    </legend>
-                    <div className="grid grid-cols-2 gap-2">
-                      {topicsOptions.map((topic) => {
-                        const isSelected = field.value.includes(topic);
-                        return (
-                          <button
-                            key={topic}
-                            type="button"
-                            onClick={() => {
-                              field.onChange(
-                                isSelected
-                                  ? field.value.filter((t: string) => t !== topic)
-                                  : [...field.value, topic],
-                              );
-                            }}
-                            disabled={form.formState.isSubmitting}
-                            aria-pressed={isSelected}
-                            className={`p-3 rounded-md border text-sm font-medium transition-all flex items-center justify-center gap-2 ${
-                              isSelected
-                                ? 'bg-accent/20 border-accent text-accent'
-                                : 'bg-surface border-border text-text-muted hover:bg-surface/80 hover:border-accent/40'
-                            }`}
-                          >
-                            {isSelected && <Check className="w-4 h-4" />}
-                            {topic}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <FormMessage />
-                  </fieldset>
+                  <TopicPicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    disabled={form.formState.isSubmitting}
+                  />
+                  <FormMessage />
                 </FormItem>
               )}
             />

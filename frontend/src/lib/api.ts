@@ -92,6 +92,8 @@ export const authApi = {
   login: (email: string, password: string, remember = false) =>
     apiFetch<AuthUser>('/auth/login/', { method: 'POST', body: JSON.stringify({ email, password, remember }) }),
   logout: () => apiFetch<void>('/auth/logout/', { method: 'POST' }),
+  updatePreferences: (categories: string[]) =>
+    apiFetch<AuthUser>('/auth/me/', { method: 'PATCH', body: JSON.stringify({ preferred_categories: categories }) }),
 };
 
 export type Category =
