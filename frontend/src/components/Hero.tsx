@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { newsApi } from '@/lib/api';
 import heroImage from '@/assets/hero-bg.jpg';
 
 const Hero: React.FC = () => {
@@ -12,13 +14,14 @@ const Hero: React.FC = () => {
     }
   };
 
-  const mockHeadlines = [
-    "AI Chip Revolution Reshapes Data Centers",
-    "Crypto Markets Signal Major Policy Shifts", 
-    "Global Energy Transition Accelerates",
-    "Digital Therapeutics Show Breakthrough Results",
-    "Streaming Wars Enter Interactive Phase",
-  ];
+  // Public landing page, so this hits the AllowAny /api/articles/ endpoint
+  // (newest-first) rather than showing static copy labeled "Live".
+  const { data } = useQuery({
+    queryKey: ['landing-headlines'],
+    queryFn: () => newsApi.list({}),
+    staleTime: 5 * 60 * 1000,
+  });
+  const headlines = data?.newsletters.slice(0, 6).map((n) => n.title) ?? [];
 
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
@@ -76,21 +79,23 @@ const Hero: React.FC = () => {
           </div>
 
           {/* Ticker */}
-          <div className="relative overflow-hidden rounded-lg glass p-4 max-w-4xl mx-auto">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-2 h-2 bg-accent rounded-full animate-pulse-soft"></div>
-              <span className="text-sm font-medium text-accent">Live Headlines</span>
-            </div>
-            <div className="overflow-hidden">
-              <div className="ticker flex gap-8 whitespace-nowrap">
-                {mockHeadlines.map((headline, index) => (
-                  <span key={index} className="text-text-muted">
-                    {headline}
-                  </span>
-                ))}
+          {headlines.length > 0 && (
+            <div className="relative overflow-hidden rounded-lg glass p-4 max-w-4xl mx-auto">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-2 h-2 bg-accent rounded-full animate-pulse-soft"></div>
+                <span className="text-sm font-medium text-accent">Live Headlines</span>
+              </div>
+              <div className="overflow-hidden">
+                <div className="ticker flex gap-8 whitespace-nowrap">
+                  {headlines.map((headline, index) => (
+                    <span key={index} className="text-text-muted">
+                      {headline}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 

@@ -22,6 +22,11 @@ describe('Login', () => {
     vi.mocked(authApi.login).mockReset();
   });
 
+  it('sets a distinct document title', () => {
+    render(<Login />);
+    expect(document.title).toBe('Sign In | PulseWave News AI');
+  });
+
   it('shows validation errors when submitted empty', async () => {
     const user = userEvent.setup();
     render(<Login />);

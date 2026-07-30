@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useUI } from '@/context/UIContext';
 import { newsApi, Newsletter } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import NewsletterList from '@/components/NewsletterList';
 import NewsletterListSkeleton from '@/components/NewsletterListSkeleton';
 import ArticleDialog from '@/components/ArticleDialog';
@@ -23,6 +24,8 @@ const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Spo
 const SAVED_FILTER = 'Saved';
 
 const Dashboard: React.FC = () => {
+  useDocumentTitle('Dashboard | PulseWave News AI');
+
   const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth();
   const { isChatOpen, toggleChat } = useUI();
   const queryClient = useQueryClient();
@@ -197,6 +200,7 @@ const Dashboard: React.FC = () => {
                   onRead={handleReadNewsletter}
                   onToggleSave={handleToggleSave}
                   savingIds={pendingSaveIds}
+                  emptyStateVariant={activeFilter === SAVED_FILTER ? 'saved' : 'feed'}
                 />
               )}
             </div>

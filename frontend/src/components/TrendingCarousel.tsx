@@ -1,11 +1,13 @@
 import React, { useRef } from 'react';
 import { ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Category } from '@/lib/api';
+import { getCategoryColorClasses } from '@/lib/categoryColors';
 
 interface TrendingItem {
   id: string;
   title: string;
-  category: string;
+  category: Category;
   source: string;
   image: string;
   trending: boolean;
@@ -147,13 +149,7 @@ const TrendingCarousel: React.FC = () => {
                   {/* Content */}
                   <div className="p-6">
                     <div className="flex items-center gap-2 mb-3">
-                      <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-                        item.category === 'Tech' ? 'bg-accent/10 text-accent' :
-                        item.category === 'Finance' ? 'bg-accent-2/10 text-accent-2' :
-                        item.category === 'World' ? 'bg-orange-500/10 text-orange-400' :
-                        item.category === 'Health' ? 'bg-green-500/10 text-green-400' :
-                        'bg-purple-500/10 text-purple-400'
-                      }`}>
+                      <span className={`text-xs font-medium px-2 py-1 rounded-full ${getCategoryColorClasses(item.category, { withBorder: false })}`}>
                         {item.category}
                       </span>
                       <span className="text-xs text-text-muted">•</span>

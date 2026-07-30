@@ -1,16 +1,32 @@
 import React, { useState } from 'react';
 import { Clock, BookOpen, ChevronDown, ChevronUp, Copy, Check, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
 import { Newsletter } from '@/lib/api';
+import { getCategoryColorClasses } from '@/lib/categoryColors';
 
 interface NewsletterListProps {
   newsletters: Newsletter[];
   onRead: (newsletter: Newsletter) => void;
   onToggleSave?: (newsletter: Newsletter) => void;
   savingIds?: Set<string>;
+  emptyStateVariant?: 'feed' | 'saved';
 }
 
-const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead, onToggleSave, savingIds }) => {
+const EMPTY_STATE_COPY = {
+  feed: {
+    title: 'No newsletters yet',
+    description: 'Your personalized feed will appear here once you start following topics.',
+  },
+  saved: {
+    title: 'No saved articles yet',
+    description: 'Tap the bookmark icon on an article to save it here for later.',
+  },
+};
+
+const NewsletterList: React.FC<NewsletterListProps> = ({
+  newsletters, onRead, onToggleSave, savingIds, emptyStateVariant = 'feed',
+}) => {
   const [expandedSummaries, setExpandedSummaries] = useState<Set<string>>(new Set());
   const [copiedItems, setCopiedItems] = useState<Set<string>>(new Set());
 
@@ -39,29 +55,21 @@ const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead, on
       }, 2000);
     } catch (err) {
       console.error('Failed to copy summary:', err);
-    }
-  };
-
-  const getCategoryColor = (category: Newsletter['category']) => {
-    switch (category) {
-      case 'Tech': return 'bg-accent/10 text-accent border-accent/20';
-      case 'Finance': return 'bg-accent-2/10 text-accent-2 border-accent-2/20';
-      case 'World': return 'bg-orange-500/10 text-orange-400 border-orange-500/20';
-      case 'Health': return 'bg-green-500/10 text-green-400 border-green-500/20';
-      case 'Culture': return 'bg-purple-500/10 text-purple-400 border-purple-500/20';
-      case 'Sports': return 'bg-red-500/10 text-red-400 border-red-500/20';
-      case 'Environment': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-      case 'Science': return 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20';
-      default: return 'bg-accent/10 text-accent border-accent/20';
+      toast({
+        title: 'Copy failed',
+        description: "Couldn't copy the summary to your clipboard. Please try again.",
+        variant: 'destructive',
+      });
     }
   };
 
   if (newsletters.length === 0) {
+    const { title, description } = EMPTY_STATE_COPY[emptyStateVariant];
     return (
       <div className="text-center py-16">
         <BookOpen className="w-16 h-16 text-text-muted mx-auto mb-4 opacity-50" />
-        <h3 className="text-xl font-medium text-text-muted mb-2">No newsletters yet</h3>
-        <p className="text-text-muted">Your personalized feed will appear here once you start following topics.</p>
+        <h3 className="text-xl font-medium text-text-muted mb-2">{title}</h3>
+        <p className="text-text-muted">{description}</p>
       </div>
     );
   }
@@ -106,7 +114,7 @@ const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead, on
               {/* Content */}
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className={`text-xs font-medium px-2 py-1 rounded-full border ${getCategoryColor(newsletter.category)}`}>
+                  <span className={`text-xs font-medium px-2 py-1 rounded-full ${getCategoryColorClasses(newsletter.category)}`}>
                     {newsletter.category}
                   </span>
                   <span className="text-xs text-text-muted">•</span>
