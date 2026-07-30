@@ -45,7 +45,8 @@ class LoginView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED,
             )
         login(request, user)
-        request.session.set_expiry(SESSION_EXPIRY_SECONDS)
+        # 0 expires the session cookie when the browser closes.
+        request.session.set_expiry(SESSION_EXPIRY_SECONDS if serializer.validated_data['remember'] else 0)
         return Response(UserSerializer(user).data)
 
 

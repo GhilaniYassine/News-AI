@@ -49,7 +49,7 @@ const Login: React.FC = () => {
     setIsLoading(true);
 
     try {
-      await login(formData.email, formData.password);
+      await login(formData.email, formData.password, formData.rememberMe);
       toast({
         title: "Welcome back!",
         description: "You've successfully signed in to PulseWave.",
@@ -136,6 +136,7 @@ const Login: React.FC = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 text-text-muted hover:text-accent transition-colors"
                   disabled={isLoading}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -157,9 +158,6 @@ const Login: React.FC = () => {
                 />
                 <span className="text-sm text-text-muted">Remember me</span>
               </label>
-              <a href="#" className="text-sm text-accent hover:text-accent-2 transition-colors">
-                Forgot password?
-              </a>
             </div>
 
             {/* Submit Button */}

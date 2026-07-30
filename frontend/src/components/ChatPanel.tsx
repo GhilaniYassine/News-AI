@@ -71,6 +71,7 @@ const ChatPanel: React.FC = () => {
             size="sm"
             onClick={() => setChatOpen(false)}
             className="text-text-muted hover:text-white"
+            aria-label="Close chat"
           >
             <X className="w-4 h-4" />
           </Button>
