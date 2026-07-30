@@ -1,5 +1,6 @@
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from news.models import Article, Category
@@ -36,6 +37,8 @@ def relevant_articles(message, limit=RETRIEVAL_LIMIT):
 
 class ChatView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'chat'
 
     def post(self, request):
         serializer = ChatRequestSerializer(data=request.data)
