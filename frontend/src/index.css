@@ -54,6 +54,16 @@
     --input: 216 15% 91%;
     --ring: var(--accent);
 
+    /* Sidebar (app shell rail) */
+    --sidebar-background: var(--surface);
+    --sidebar-foreground: var(--text);
+    --sidebar-primary: var(--accent);
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 216 15% 91%;
+    --sidebar-accent-foreground: var(--text);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--accent);
+
     /* Design System Tokens */
     /* Radii */
     --r-xs: 6px;
@@ -133,6 +143,16 @@
     --border: 216 19% 15%;              /* Subtle border */
     --input: var(--surface);
     --ring: var(--accent);
+
+    /* Sidebar (app shell rail) */
+    --sidebar-background: var(--surface);
+    --sidebar-foreground: var(--text);
+    --sidebar-primary: var(--accent);
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 216 19% 16%;
+    --sidebar-accent-foreground: var(--text);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--accent);
 
     /* Shadows - dark surfaces read correctly with a plain black shadow */
     --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.15);
