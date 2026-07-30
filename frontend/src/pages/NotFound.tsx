@@ -3,12 +3,14 @@ import { useEffect } from "react";
 import Logo from "@/components/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useCommandPalette } from "@/context/CommandPaletteContext";
 
 const NotFound = () => {
   useDocumentTitle('Page Not Found | PulseWave News AI');
 
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const { open: openPalette } = useCommandPalette();
 
   useEffect(() => {
     console.error("404 Error: User attempted to access non-existent route:", location.pathname);
@@ -25,6 +27,13 @@ const NotFound = () => {
       >
         {isAuthenticated ? "Return to Dashboard" : "Return to Home"}
       </Link>
+      <button
+        type="button"
+        onClick={openPalette}
+        className="mt-4 text-sm text-text-muted hover:text-accent transition-colors"
+      >
+        Or press <kbd className="px-1.5 py-0.5 bg-surface rounded border border-border text-xs">Ctrl/⌘ K</kbd> to find what you're looking for
+      </button>
     </div>
   );
 };
