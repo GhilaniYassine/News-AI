@@ -12,16 +12,36 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
+_INSECURE_SECRET_KEY_FALLBACK = 'django-insecure-dev-only-change-me-in-production'
+
 # SECURITY WARNING: keep the secret key used in production secret!
 # Falls back to an obviously-insecure dev key (Django's own generated-project
 # convention) so `manage.py` commands work without a .env file locally; any
 # real deployment must set SECRET_KEY via the environment.
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-dev-only-change-me-in-production')
+SECRET_KEY = os.getenv('SECRET_KEY', _INSECURE_SECRET_KEY_FALLBACK)
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
+if not DEBUG and SECRET_KEY == _INSECURE_SECRET_KEY_FALLBACK:
+    raise RuntimeError(
+        'SECRET_KEY is not set. Refusing to run with the insecure dev fallback while DEBUG=False.'
+    )
+
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+
+if not DEBUG:
+    # Off by default: the bundled docker-compose deployment terminates on
+    # plain HTTP (no TLS in nginx.conf), and forcing these on unconditionally
+    # would break login (browsers drop Secure cookies over HTTP) or create a
+    # redirect loop. Flip these on via .env once a real TLS-terminating
+    # proxy/certificate is in front of the app.
+    SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False') == 'True'
+    SESSION_COOKIE_SECURE = os.getenv('SESSION_COOKIE_SECURE', 'False') == 'True'
+    CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', 'False') == 'True'
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '0'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+    SECURE_HSTS_PRELOAD = SECURE_HSTS_SECONDS > 0
 
 
 # Application definition
@@ -67,6 +87,14 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    # Scoped per-view via ScopedRateThrottle (login/register/chat) - keyed by
+    # IP for anonymous requests, guards against brute-force/enumeration on
+    # auth and unbounded cost on the (paid, when live) chat endpoint.
+    'DEFAULT_THROTTLE_RATES': {
+        'login': '10/min',
+        'register': '5/hour',
+        'chat': '30/min',
+    },
 }
 
 # The Vite dev server runs on a different origin than Django in local dev;
