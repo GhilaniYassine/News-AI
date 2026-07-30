@@ -13,6 +13,7 @@ import { isTypingTarget } from '@/lib/keyboard';
 import { SAVED_FILTER } from '@/lib/categories';
 import NewsletterList from '@/components/NewsletterList';
 import NewsletterListSkeleton from '@/components/NewsletterListSkeleton';
+import QueryErrorState from '@/components/QueryErrorState';
 import ArticleDialog from '@/components/ArticleDialog';
 import ChatPanel from '@/components/ChatPanel';
 import AISidePanel from '@/components/AISidePanel';
@@ -138,26 +139,24 @@ const Dashboard: React.FC = () => {
         </div>
 
         {/* Main Content */}
-        <div className="flex">
+        <div className="flex flex-col md:flex-row">
           {/* Content Area */}
-          {/* The right panel (below) always shows something - ChatPanel when
-              open, the AISidePanel teaser/CTA otherwise - so this stays at a
-              fixed 2/3 width rather than expanding to fill the space; it
-              used to go w-full when chat was "closed", which also collapsed
-              the AISidePanel's container to w-0, making its whole "Press to
-              Chat" teaser invisible by default. */}
-          <div className="flex-1 w-2/3 transition-all duration-300">
+          {/* The right panel (below) always shows something on desktop -
+              ChatPanel when open, the AISidePanel teaser/CTA otherwise - so
+              it stays at a fixed 2/3 width rather than expanding to fill the
+              space; it used to go w-full when chat was "closed", which also
+              collapsed the AISidePanel's container to w-0, making its whole
+              "Press to Chat" teaser invisible by default. Below md, the
+              panel is hidden entirely (see below) - mobile already has its
+              own dedicated full-screen chat overlay for that flow. */}
+          <div className="flex-1 md:w-2/3 transition-all duration-300">
             <div className="content-width py-8">
               {isLoading && <NewsletterListSkeleton />}
               {isError && (
-                <div className="text-center py-16">
-                  <p className="text-destructive mb-4">
-                    Couldn't load newsletters right now. Please try again shortly.
-                  </p>
-                  <Button variant="glass" size="sm" onClick={() => refetch()}>
-                    Retry
-                  </Button>
-                </div>
+                <QueryErrorState
+                  message="Couldn't load newsletters right now. Please try again shortly."
+                  onRetry={() => refetch()}
+                />
               )}
               {!isLoading && !isError && (
                 <NewsletterList
@@ -171,8 +170,10 @@ const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Panel */}
-          <div className="w-1/3 transition-all duration-300 overflow-hidden">
+          {/* Right Panel - desktop only; the mobile chat overlay below covers
+              small screens, and a fixed-width column here would otherwise
+              force horizontal overflow on narrow viewports. */}
+          <div className="hidden md:block md:w-1/3 transition-all duration-300 overflow-hidden">
             {isChatOpen ? <ChatPanel /> : <AISidePanel />}
           </div>
         </div>
