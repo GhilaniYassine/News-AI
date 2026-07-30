@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Clock, BookOpen, ChevronDown, ChevronUp, Copy, Check, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import EmptyState from '@/components/EmptyState';
 import { toast } from '@/hooks/use-toast';
 import { Newsletter } from '@/lib/api';
 import { getCategoryColorClasses } from '@/lib/categoryColors';
@@ -65,13 +66,7 @@ const NewsletterList: React.FC<NewsletterListProps> = ({
 
   if (newsletters.length === 0) {
     const { title, description } = EMPTY_STATE_COPY[emptyStateVariant];
-    return (
-      <div className="text-center py-16">
-        <BookOpen className="w-16 h-16 text-text-muted mx-auto mb-4 opacity-50" />
-        <h3 className="text-xl font-medium text-text-muted mb-2">{title}</h3>
-        <p className="text-text-muted">{description}</p>
-      </div>
-    );
+    return <EmptyState icon={BookOpen} title={title} description={description} />;
   }
 
   return (

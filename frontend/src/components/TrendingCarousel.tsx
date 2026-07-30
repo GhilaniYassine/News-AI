@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import QueryErrorState from '@/components/QueryErrorState';
 import { newsApi } from '@/lib/api';
 import { getCategoryColorClasses } from '@/lib/categoryColors';
 
@@ -96,12 +97,10 @@ const TrendingCarousel: React.FC = () => {
         )}
 
         {isError && (
-          <div className="text-center py-16">
-            <p className="text-destructive mb-4">Couldn't load trending stories right now. Please try again shortly.</p>
-            <Button variant="glass" size="sm" onClick={() => refetch()}>
-              Retry
-            </Button>
-          </div>
+          <QueryErrorState
+            message="Couldn't load trending stories right now. Please try again shortly."
+            onRetry={() => refetch()}
+          />
         )}
 
         {!isLoading && !isError && (
