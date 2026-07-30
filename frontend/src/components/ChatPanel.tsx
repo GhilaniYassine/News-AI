@@ -1,15 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, X, MessageSquare, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useChatMock, ChatMessage } from '@/hooks/useChatMock';
+import { useChat } from '@/hooks/useChat';
 import { useUI } from '@/context/UIContext';
 
 const ChatPanel: React.FC = () => {
   const [inputMessage, setInputMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  
-  const { messages, isTyping, sendMessage } = useChatMock();
+
+  const { messages, isTyping, sendMessage } = useChat();
   const { setChatOpen } = useUI();
 
   useEffect(() => {

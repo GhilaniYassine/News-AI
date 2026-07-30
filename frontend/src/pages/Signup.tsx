@@ -4,6 +4,7 @@ import { Eye, EyeOff, Waves, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
+import { ApiError } from '@/lib/api';
 
 const topicsOptions = [
   'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'
@@ -65,29 +66,29 @@ const Signup: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setIsLoading(true);
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
 
-    const success = signup(formData.name, formData.email, formData.password, formData.confirmPassword);
-    
-    if (success) {
+    const trimmedName = formData.name.trim();
+    const [firstName, ...rest] = trimmedName.split(/\s+/);
+    const lastName = rest.join(' ') || firstName;
+
+    try {
+      await signup(firstName, lastName, formData.email, formData.password, formData.confirmPassword);
       toast({
         title: "Welcome to PulseWave! 🎉",
         description: `Your account has been created successfully. Enjoy your personalized news experience!`,
       });
       navigate('/dashboard');
-    } else {
-      setErrors({ 
-        email: 'Failed to create account. Please try again.' 
+    } catch (error) {
+      setErrors({
+        email: error instanceof ApiError ? error.message : 'Failed to create account. Please try again.',
       });
+    } finally {
+      setIsLoading(false);
     }
-    
-    setIsLoading(false);
   };
 
   const handleInputChange = (field: string, value: string | string[]) => {
