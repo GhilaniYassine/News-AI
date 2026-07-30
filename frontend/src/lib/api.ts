@@ -87,8 +87,8 @@ export const authApi = {
   me: () => apiFetch<AuthUser>('/auth/me/'),
   register: (payload: RegisterPayload) =>
     apiFetch<AuthUser>('/auth/register/', { method: 'POST', body: JSON.stringify(payload) }),
-  login: (email: string, password: string) =>
-    apiFetch<AuthUser>('/auth/login/', { method: 'POST', body: JSON.stringify({ email, password }) }),
+  login: (email: string, password: string, remember = false) =>
+    apiFetch<AuthUser>('/auth/login/', { method: 'POST', body: JSON.stringify({ email, password, remember }) }),
   logout: () => apiFetch<void>('/auth/logout/', { method: 'POST' }),
 };
 
@@ -107,6 +107,7 @@ export interface Newsletter {
   content: string;
   summary: string;
   readTime: number;
+  link?: string;
 }
 
 interface ArticleResponse {
@@ -120,6 +121,7 @@ interface ArticleResponse {
   summary: string;
   readTime: number;
   content?: string;
+  link?: string;
 }
 
 interface PaginatedResponse<T> {
@@ -141,6 +143,7 @@ function toNewsletter(article: ArticleResponse): Newsletter {
     content: article.content ?? article.excerpt,
     summary: article.summary,
     readTime: article.readTime,
+    link: article.link,
   };
 }
 

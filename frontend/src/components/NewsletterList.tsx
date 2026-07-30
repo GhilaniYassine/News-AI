@@ -49,6 +49,7 @@ const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead }) 
       case 'Culture': return 'bg-purple-500/10 text-purple-400 border-purple-500/20';
       case 'Sports': return 'bg-red-500/10 text-red-400 border-red-500/20';
       case 'Environment': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+      case 'Science': return 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20';
       default: return 'bg-accent/10 text-accent border-accent/20';
     }
   };
@@ -74,13 +75,17 @@ const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead }) 
             {/* Header */}
             <div className="flex flex-col sm:flex-row gap-4 mb-4">
               {/* Image */}
-              <div className="sm:w-32 sm:h-20 w-full h-40 rounded-lg overflow-hidden flex-shrink-0">
-                <img 
-                  src={newsletter.image} 
-                  alt={newsletter.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
+              <div className="sm:w-32 sm:h-20 w-full h-40 rounded-lg overflow-hidden flex-shrink-0 bg-surface flex items-center justify-center">
+                {newsletter.image ? (
+                  <img
+                    src={newsletter.image}
+                    alt={newsletter.title}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                ) : (
+                  <BookOpen className="w-6 h-6 text-text-muted opacity-40" aria-hidden="true" />
+                )}
               </div>
               
               {/* Content */}
@@ -171,6 +176,7 @@ const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead }) 
                     size="sm"
                     onClick={() => copySummary(newsletter.id, newsletter.summary)}
                     className="flex-shrink-0"
+                    aria-label={copiedItems.has(newsletter.id) ? 'Summary copied' : 'Copy summary'}
                   >
                     {copiedItems.has(newsletter.id) ? (
                       <Check className="w-4 h-4 text-green-400" />

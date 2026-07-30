@@ -11,10 +11,10 @@ class ArticleListSerializer(serializers.ModelSerializer):
         model = Article
         fields = [
             'id', 'title', 'source', 'category', 'tags', 'image',
-            'excerpt', 'summary', 'published_at', 'readTime',
+            'excerpt', 'summary', 'published_at', 'readTime', 'link',
         ]
 
 
 class ArticleDetailSerializer(ArticleListSerializer):
     class Meta(ArticleListSerializer.Meta):
-        fields = ArticleListSerializer.Meta.fields + ['content', 'link']
+        fields = ArticleListSerializer.Meta.fields + ['content']

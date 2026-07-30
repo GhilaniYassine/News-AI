@@ -20,8 +20,8 @@ export const useAuth = () => {
     retry: false,
   });
 
-  const login = useCallback(async (email: string, password: string) => {
-    const loggedInUser = await authApi.login(email, password);
+  const login = useCallback(async (email: string, password: string, remember = false) => {
+    const loggedInUser = await authApi.login(email, password, remember);
     queryClient.setQueryData(ME_QUERY_KEY, loggedInUser);
   }, [queryClient]);
 

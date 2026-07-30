@@ -7,6 +7,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useUI } from '@/context/UIContext';
 import { newsApi, Newsletter } from '@/lib/api';
 import NewsletterList from '@/components/NewsletterList';
+import NewsletterListSkeleton from '@/components/NewsletterListSkeleton';
+import ArticleDialog from '@/components/ArticleDialog';
 import ChatPanel from '@/components/ChatPanel';
 import AISidePanel from '@/components/AISidePanel';
 import NavBar from '@/components/NavBar';
@@ -19,7 +21,7 @@ const Dashboard: React.FC = () => {
   const [selectedNewsletter, setSelectedNewsletter] = useState<Newsletter | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('All');
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['articles', activeFilter],
     queryFn: () => newsApi.list({ category: activeFilter }),
   });
@@ -96,13 +98,16 @@ const Dashboard: React.FC = () => {
           {/* Content Area */}
           <div className={`flex-1 transition-all duration-300 ${isChatOpen ? 'w-2/3' : 'w-full'}`}>
             <div className="content-width py-8">
-              {isLoading && (
-                <p className="text-center text-text-muted py-16">Loading newsletters...</p>
-              )}
+              {isLoading && <NewsletterListSkeleton />}
               {isError && (
-                <p className="text-center text-destructive py-16">
-                  Couldn't load newsletters right now. Please try again shortly.
-                </p>
+                <div className="text-center py-16">
+                  <p className="text-destructive mb-4">
+                    Couldn't load newsletters right now. Please try again shortly.
+                  </p>
+                  <Button variant="glass" size="sm" onClick={() => refetch()}>
+                    Retry
+                  </Button>
+                </div>
               )}
               {!isLoading && !isError && (
                 <NewsletterList
@@ -129,6 +134,11 @@ const Dashboard: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ArticleDialog
+        newsletter={selectedNewsletter}
+        onOpenChange={(open) => !open && setSelectedNewsletter(null)}
+      />
     </div>
   );
 };
