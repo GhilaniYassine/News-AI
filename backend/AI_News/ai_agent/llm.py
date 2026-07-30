@@ -140,18 +140,32 @@ def _mock_chat(message):
             'while AI monitors marine ecosystem health in real time.',
         )
 
+    if 'culture' in lower or 'entertainment' in lower or 'movie' in lower or 'music' in lower:
+        return _category_digest(
+            Category.CULTURE,
+            'Culture highlight: streaming platforms are investing heavily in interactive '
+            'and AI-personalized storytelling formats.',
+        )
+
+    if 'science' in lower or 'research' in lower:
+        return _category_digest(
+            Category.SCIENCE,
+            'Science highlight: researchers are reporting steady progress across '
+            'genomics, materials science, and space exploration this week.',
+        )
+
     if 'today' in lower and 'summar' in lower:
         parts = []
         for category in Category:
             count = Article.objects.filter(category=category).count()
             if count:
-                parts.append(f'{category.label}: {count} articles')
+                parts.append(f'{category.label}: {count} article{"s" if count != 1 else ""}')
         if parts:
             return "Today's coverage across categories:\n\n" + '\n'.join(f'• {p}' for p in parts)
         return "Today's top stories will appear here once articles have been fetched."
 
     return (
         'I can help you with summaries and insights on Tech, Finance, World, Health, '
-        "Sports, or Environment. Try asking about a topic or say 'summarize today' "
-        'for highlights.'
+        "Culture, Sports, Environment, or Science. Try asking about a topic or say "
+        "'summarize today' for highlights."
     )
