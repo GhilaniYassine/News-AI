@@ -1,0 +1,10 @@
+.git
+.venv
+.env
+frontend/node_modules
+frontend/dist
+backend/AI_News/staticfiles
+backend/AI_News/media
+backend/AI_News/db.sqlite3
+**/__pycache__
+*.pyc
