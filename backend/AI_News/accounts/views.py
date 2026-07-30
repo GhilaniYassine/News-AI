@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
+from .serializers import LoginSerializer, RegisterSerializer, UpdatePreferencesSerializer, UserSerializer
 
 SESSION_EXPIRY_SECONDS = 30 * 24 * 60 * 60
 
@@ -71,4 +71,11 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        return Response(UserSerializer(request.user).data)
+
+    def patch(self, request):
+        serializer = UpdatePreferencesSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        request.user.preferred_categories = serializer.validated_data['preferred_categories']
+        request.user.save(update_fields=['preferred_categories'])
         return Response(UserSerializer(request.user).data)

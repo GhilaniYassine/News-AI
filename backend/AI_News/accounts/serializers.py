@@ -4,6 +4,16 @@ from rest_framework import serializers
 from .models import CustomUser
 
 
+def _validate_categories(value):
+    from news.models import Category
+
+    valid_categories = {choice.value for choice in Category}
+    invalid = set(value) - valid_categories
+    if invalid:
+        raise serializers.ValidationError(f'Unknown categories: {", ".join(sorted(invalid))}')
+    return value
+
+
 class UserSerializer(serializers.ModelSerializer):
     is_vip = serializers.SerializerMethodField()
 
@@ -44,13 +54,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value
 
     def validate_preferred_categories(self, value):
-        from news.models import Category
-
-        valid_categories = {choice.value for choice in Category}
-        invalid = set(value) - valid_categories
-        if invalid:
-            raise serializers.ValidationError(f'Unknown categories: {", ".join(sorted(invalid))}')
-        return value
+        return _validate_categories(value)
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
@@ -71,6 +75,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.set_password(password)
         user.save()
         return user
+
+
+class UpdatePreferencesSerializer(serializers.Serializer):
+    preferred_categories = serializers.ListField(child=serializers.CharField())
+
+    def validate_preferred_categories(self, value):
+        return _validate_categories(value)
 
 
 class LoginSerializer(serializers.Serializer):
