@@ -4,10 +4,11 @@ import { Eye, EyeOff, Waves, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
+import { ApiError } from '@/lib/api';
 
 const Login: React.FC = () => {
   const [formData, setFormData] = useState({
-    username: '',
+    email: '',
     password: '',
     rememberMe: false,
   });
@@ -26,8 +27,10 @@ const Login: React.FC = () => {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.username.trim()) {
-      newErrors.username = 'Username is required';
+    if (!formData.email.trim()) {
+      newErrors.email = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Please enter a valid email address';
     }
 
     if (!formData.password) {
@@ -40,29 +43,25 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setIsLoading(true);
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 800));
 
-    const success = login(formData.username, formData.password);
-    
-    if (success) {
+    try {
+      await login(formData.email, formData.password);
       toast({
         title: "Welcome back!",
         description: "You've successfully signed in to PulseWave.",
       });
       navigate('/dashboard');
-    } else {
-      setErrors({ 
-        password: 'Invalid username or password. Try admin/admin for demo.' 
+    } catch (error) {
+      setErrors({
+        password: error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
       });
+    } finally {
+      setIsLoading(false);
     }
-    
-    setIsLoading(false);
   };
 
   const handleInputChange = (field: string, value: string | boolean) => {
@@ -94,24 +93,24 @@ const Login: React.FC = () => {
         {/* Form Card */}
         <div className="glass-strong rounded-lg p-8 shadow-lg">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Username Field */}
+            {/* Email Field */}
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-white mb-2">
-                Username
+              <label htmlFor="email" className="block text-sm font-medium text-white mb-2">
+                Email
               </label>
               <input
-                id="username"
-                type="text"
-                value={formData.username}
-                onChange={(e) => handleInputChange('username', e.target.value)}
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
                 className={`w-full h-12 px-4 bg-surface border rounded-md text-white placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-all ${
-                  errors.username ? 'border-destructive' : 'border-border'
+                  errors.email ? 'border-destructive' : 'border-border'
                 }`}
-                placeholder="Enter your username"
+                placeholder="Enter your email"
                 disabled={isLoading}
               />
-              {errors.username && (
-                <p className="mt-1 text-sm text-destructive">{errors.username}</p>
+              {errors.email && (
+                <p className="mt-1 text-sm text-destructive">{errors.email}</p>
               )}
             </div>
 
@@ -181,13 +180,6 @@ const Login: React.FC = () => {
               )}
             </Button>
           </form>
-
-          {/* Demo Hint */}
-          <div className="mt-6 p-4 bg-accent/5 border border-accent/10 rounded-lg">
-            <p className="text-sm text-accent text-center">
-              <strong>Demo:</strong> Use username "admin" and password "admin" to explore the dashboard.
-            </p>
-          </div>
         </div>
 
         {/* Sign Up Link */}

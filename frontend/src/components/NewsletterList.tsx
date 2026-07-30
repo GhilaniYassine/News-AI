@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Clock, BookOpen, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Newsletter } from '@/utils/fakeApi';
+import { Newsletter } from '@/lib/api';
 
 interface NewsletterListProps {
   newsletters: Newsletter[];

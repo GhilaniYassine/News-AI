@@ -1,27 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { MessageSquare, Filter, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUI } from '@/context/UIContext';
-import { getAllNewsletters, Newsletter } from '@/utils/fakeApi';
+import { newsApi, Newsletter } from '@/lib/api';
 import NewsletterList from '@/components/NewsletterList';
 import ChatPanel from '@/components/ChatPanel';
 import AISidePanel from '@/components/AISidePanel';
 import NavBar from '@/components/NavBar';
 
+const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'];
+
 const Dashboard: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const { isChatOpen, toggleChat } = useUI();
-  const [newsletters] = useState<Newsletter[]>(getAllNewsletters());
   const [selectedNewsletter, setSelectedNewsletter] = useState<Newsletter | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('All');
 
-  const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment'];
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['articles', activeFilter],
+    queryFn: () => newsApi.list({ category: activeFilter }),
+  });
 
-  const filteredNewsletters = activeFilter === 'All' 
-    ? newsletters 
-    : newsletters.filter(n => n.category === activeFilter);
+  const filteredNewsletters = data?.newsletters ?? [];
 
   // Keyboard shortcut for chat
   useEffect(() => {
@@ -93,10 +96,20 @@ const Dashboard: React.FC = () => {
           {/* Content Area */}
           <div className={`flex-1 transition-all duration-300 ${isChatOpen ? 'w-2/3' : 'w-full'}`}>
             <div className="content-width py-8">
-              <NewsletterList 
-                newsletters={filteredNewsletters}
-                onRead={handleReadNewsletter}
-              />
+              {isLoading && (
+                <p className="text-center text-text-muted py-16">Loading newsletters...</p>
+              )}
+              {isError && (
+                <p className="text-center text-destructive py-16">
+                  Couldn't load newsletters right now. Please try again shortly.
+                </p>
+              )}
+              {!isLoading && !isError && (
+                <NewsletterList
+                  newsletters={filteredNewsletters}
+                  onRead={handleReadNewsletter}
+                />
+              )}
             </div>
           </div>
 

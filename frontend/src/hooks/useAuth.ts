@@ -1,69 +1,50 @@
-import { useState, useEffect } from 'react';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { authApi, AuthUser } from '@/lib/api';
 
-interface AuthState {
-  isAuthenticated: boolean;
-  user: { username: string } | null;
-}
+const ME_QUERY_KEY = ['auth', 'me'];
 
 export const useAuth = () => {
-  const [authState, setAuthState] = useState<AuthState>({
-    isAuthenticated: false,
-    user: null,
+  const queryClient = useQueryClient();
+
+  const { data: user, isLoading } = useQuery<AuthUser | null>({
+    queryKey: ME_QUERY_KEY,
+    queryFn: async () => {
+      try {
+        return await authApi.me();
+      } catch {
+        return null;
+      }
+    },
+    staleTime: 5 * 60 * 1000,
+    retry: false,
   });
 
-  useEffect(() => {
-    // Check localStorage for existing session
-    const storedAuth = localStorage.getItem('pulsewave_auth');
-    if (storedAuth) {
-      try {
-        const parsed = JSON.parse(storedAuth);
-        setAuthState(parsed);
-      } catch (error) {
-        console.error('Failed to parse stored auth:', error);
-        localStorage.removeItem('pulsewave_auth');
-      }
-    }
-  }, []);
+  const login = useCallback(async (email: string, password: string) => {
+    const loggedInUser = await authApi.login(email, password);
+    queryClient.setQueryData(ME_QUERY_KEY, loggedInUser);
+  }, [queryClient]);
 
-  const login = (username: string, password: string): boolean => {
-    // Simple mock authentication
-    if (username === 'admin' && password === 'admin') {
-      const newAuthState = {
-        isAuthenticated: true,
-        user: { username },
-      };
-      setAuthState(newAuthState);
-      localStorage.setItem('pulsewave_auth', JSON.stringify(newAuthState));
-      return true;
-    }
-    return false;
-  };
+  const signup = useCallback(async (
+    firstName: string,
+    lastName: string,
+    email: string,
+    password: string,
+    password2: string,
+  ) => {
+    await authApi.register({ email, first_name: firstName, last_name: lastName, password, password2 });
+    await login(email, password);
+  }, [login]);
 
-  const logout = () => {
-    const newAuthState = {
-      isAuthenticated: false,
-      user: null,
-    };
-    setAuthState(newAuthState);
-    localStorage.removeItem('pulsewave_auth');
-  };
-
-  const signup = (name: string, email: string, password: string, confirmPassword: string): boolean => {
-    // Mock signup - just authenticate immediately for demo
-    if (name && email && password === confirmPassword) {
-      const newAuthState = {
-        isAuthenticated: true,
-        user: { username: name },
-      };
-      setAuthState(newAuthState);
-      localStorage.setItem('pulsewave_auth', JSON.stringify(newAuthState));
-      return true;
-    }
-    return false;
-  };
+  const logout = useCallback(async () => {
+    await authApi.logout();
+    queryClient.setQueryData(ME_QUERY_KEY, null);
+  }, [queryClient]);
 
   return {
-    ...authState,
+    user: user ?? null,
+    isAuthenticated: !!user,
+    isLoading,
     login,
     logout,
     signup,
