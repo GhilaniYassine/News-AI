@@ -1,14 +1,14 @@
 import { Category } from '@/lib/api';
 
 const CATEGORY_COLORS: Record<Category, { bg: string; text: string; border: string }> = {
-  Tech: { bg: 'bg-accent/10', text: 'text-accent', border: 'border-accent/20' },
-  Finance: { bg: 'bg-accent-2/10', text: 'text-accent-2', border: 'border-accent-2/20' },
-  World: { bg: 'bg-orange-500/10', text: 'text-orange-400', border: 'border-orange-500/20' },
-  Health: { bg: 'bg-green-500/10', text: 'text-green-400', border: 'border-green-500/20' },
-  Culture: { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/20' },
-  Sports: { bg: 'bg-red-500/10', text: 'text-red-400', border: 'border-red-500/20' },
-  Environment: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/20' },
-  Science: { bg: 'bg-cyan-500/10', text: 'text-cyan-400', border: 'border-cyan-500/20' },
+  Tech: { bg: 'bg-category-tech/10', text: 'text-category-tech', border: 'border-category-tech/20' },
+  Finance: { bg: 'bg-category-finance/10', text: 'text-category-finance', border: 'border-category-finance/20' },
+  World: { bg: 'bg-category-world/10', text: 'text-category-world', border: 'border-category-world/20' },
+  Health: { bg: 'bg-category-health/10', text: 'text-category-health', border: 'border-category-health/20' },
+  Culture: { bg: 'bg-category-culture/10', text: 'text-category-culture', border: 'border-category-culture/20' },
+  Sports: { bg: 'bg-category-sports/10', text: 'text-category-sports', border: 'border-category-sports/20' },
+  Environment: { bg: 'bg-category-environment/10', text: 'text-category-environment', border: 'border-category-environment/20' },
+  Science: { bg: 'bg-category-science/10', text: 'text-category-science', border: 'border-category-science/20' },
 };
 
 interface CategoryColorOptions {

@@ -20,7 +20,7 @@ const buttonVariants = cva(
         hero: "gradient-primary text-white shadow-lg hover-glow border-0 font-semibold",
         "hero-outline": "bg-transparent text-white border-2 border-white/20 hover:bg-white/10 hover:border-white/40 backdrop-blur-sm font-medium",
         pill: "bg-accent/10 text-accent border border-accent/20 hover:bg-accent/20 hover:border-accent/40 rounded-full font-medium",
-        glass: "glass text-white hover:bg-surface/90 border-white/10 hover:border-white/20 backdrop-blur-md",
+        glass: "glass text-foreground hover:bg-surface/90 border-white/10 hover:border-white/20 backdrop-blur-md",
       },
       size: {
         default: "h-9 px-4 py-2",
