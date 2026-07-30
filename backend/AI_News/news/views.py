@@ -17,7 +17,9 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ['title', 'excerpt', 'content']
 
     def get_queryset(self):
-        queryset = Article.objects.select_related('feed').all()
+        # No select_related('feed') - neither serializer exposes a `feed`
+        # field, so that join would be fetched every request and discarded.
+        queryset = Article.objects.all()
         user = self.request.user
         if user.is_authenticated:
             is_saved = Exists(SavedArticle.objects.filter(user=user, article=OuterRef('pk')))
