@@ -1,3 +1,162 @@
-from django.test import TestCase
+import pytest
+from django.test import RequestFactory
+from rest_framework.test import APIClient
 
-# Create your tests here.
+from .models import CustomUser
+from .permissions import IsVIP
+
+
+@pytest.fixture
+def api_client():
+    return APIClient()
+
+
+@pytest.fixture
+def register_payload():
+    return {
+        'email': 'newuser@example.com',
+        'first_name': 'New',
+        'last_name': 'User',
+        'password': 'S0meStrongPass!',
+        'password2': 'S0meStrongPass!',
+    }
+
+
+@pytest.mark.django_db
+class TestRegister:
+    def test_register_creates_user_with_email_as_username(self, api_client, register_payload):
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 201
+        assert response.data['email'] == 'newuser@example.com'
+        assert response.data['role'] == 'visitor'
+        assert response.data['is_vip'] is False
+
+        user = CustomUser.objects.get(email='newuser@example.com')
+        assert user.username == 'newuser@example.com'
+        assert user.check_password('S0meStrongPass!')
+
+    def test_register_duplicate_email_rejected(self, api_client, register_payload):
+        api_client.post('/api/auth/register/', register_payload, format='json')
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 400
+        assert 'email' in response.data
+
+    def test_register_password_mismatch_rejected(self, api_client, register_payload):
+        register_payload['password2'] = 'SomethingElse!'
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 400
+        assert 'password2' in response.data
+
+    def test_register_weak_password_rejected(self, api_client, register_payload):
+        register_payload['password'] = 'password'
+        register_payload['password2'] = 'password'
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 400
+
+
+@pytest.mark.django_db
+class TestLoginLogoutMe:
+    def _create_user(self, email='login@example.com', password='S0meStrongPass!', role='visitor'):
+        user = CustomUser.objects.create_user(
+            username=email, email=email, password=password, role=role,
+        )
+        return user
+
+    def test_login_success(self, api_client):
+        self._create_user()
+        response = api_client.post(
+            '/api/auth/login/', {'email': 'login@example.com', 'password': 'S0meStrongPass!'}, format='json',
+        )
+
+        assert response.status_code == 200
+        assert response.data['email'] == 'login@example.com'
+
+    def test_login_wrong_password_rejected(self, api_client):
+        self._create_user()
+        response = api_client.post(
+            '/api/auth/login/', {'email': 'login@example.com', 'password': 'wrong'}, format='json',
+        )
+
+        assert response.status_code == 401
+
+    def test_me_requires_authentication(self, api_client):
+        response = api_client.get('/api/auth/me/')
+        assert response.status_code in (401, 403)
+
+    def test_me_returns_current_user_after_login(self, api_client):
+        self._create_user()
+        api_client.post(
+            '/api/auth/login/', {'email': 'login@example.com', 'password': 'S0meStrongPass!'}, format='json',
+        )
+        response = api_client.get('/api/auth/me/')
+
+        assert response.status_code == 200
+        assert response.data['email'] == 'login@example.com'
+
+    def test_logout_clears_session(self, api_client):
+        self._create_user()
+        api_client.post(
+            '/api/auth/login/', {'email': 'login@example.com', 'password': 'S0meStrongPass!'}, format='json',
+        )
+        logout_response = api_client.post('/api/auth/logout/')
+        assert logout_response.status_code == 204
+
+        me_response = api_client.get('/api/auth/me/')
+        assert me_response.status_code in (401, 403)
+
+    def test_remember_me_false_expires_at_browser_close(self, api_client):
+        self._create_user()
+        api_client.post(
+            '/api/auth/login/',
+            {'email': 'login@example.com', 'password': 'S0meStrongPass!', 'remember': False},
+            format='json',
+        )
+        assert api_client.session.get_expire_at_browser_close() is True
+
+    def test_remember_me_true_persists_session(self, api_client):
+        self._create_user()
+        api_client.post(
+            '/api/auth/login/',
+            {'email': 'login@example.com', 'password': 'S0meStrongPass!', 'remember': True},
+            format='json',
+        )
+        assert api_client.session.get_expire_at_browser_close() is False
+        assert api_client.session.get_expiry_age() == 30 * 24 * 60 * 60
+
+
+@pytest.mark.django_db
+class TestIsVIPPermission:
+    def test_visitor_denied(self):
+        user = CustomUser.objects.create_user(username='v@example.com', email='v@example.com', role='visitor')
+        request = RequestFactory().get('/')
+        request.user = user
+
+        assert IsVIP().has_permission(request, None) is False
+
+    def test_vip_allowed(self):
+        user = CustomUser.objects.create_user(username='vip@example.com', email='vip@example.com', role='vip')
+        request = RequestFactory().get('/')
+        request.user = user
+
+        assert IsVIP().has_permission(request, None) is True
+
+    def test_staff_allowed_regardless_of_role(self):
+        user = CustomUser.objects.create_user(
+            username='staff@example.com', email='staff@example.com', role='visitor', is_staff=True,
+        )
+        request = RequestFactory().get('/')
+        request.user = user
+
+        assert IsVIP().has_permission(request, None) is True
+
+    def test_anonymous_denied(self):
+        from django.contrib.auth.models import AnonymousUser
+
+        request = RequestFactory().get('/')
+        request.user = AnonymousUser()
+
+        assert IsVIP().has_permission(request, None) is False
