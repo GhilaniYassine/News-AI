@@ -56,7 +56,7 @@ def fetch_feed(feed_id):
         guid = _entry_guid(entry)
         if not guid or Article.objects.filter(guid=guid).exists():
             continue
-        Article.objects.create(
+        article = Article.objects.create(
             feed=feed,
             guid=guid,
             link=getattr(entry, 'link', ''),
@@ -70,6 +70,7 @@ def fetch_feed(feed_id):
             published_at=_entry_published(entry),
         )
         created_count += 1
+        summarize_article.delay(article.id)
 
     feed.last_fetch_status = f'ok: {created_count} new'
     feed.last_fetched_at = timezone.now()
@@ -84,3 +85,23 @@ def fetch_all_feeds():
     for feed_id in feed_ids:
         fetch_feed.delay(feed_id)
     return len(feed_ids)
+
+
+@shared_task
+def summarize_article(article_id):
+    """Populate Article.summary via the AI layer. Chained off ingestion, not on-demand,
+    so /api/articles/ reads stay fast."""
+    from ai_agent import llm
+
+    try:
+        article = Article.objects.get(pk=article_id)
+    except Article.DoesNotExist:
+        return
+
+    text = article.content or article.excerpt
+    if not text:
+        return
+
+    article.summary = llm.summarize(text)
+    article.summary_generated_at = timezone.now()
+    article.save(update_fields=['summary', 'summary_generated_at'])

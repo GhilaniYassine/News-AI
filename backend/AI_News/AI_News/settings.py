@@ -86,6 +86,12 @@ CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'UTC'
 
+# AI summarization/chat (ai_agent app). Falls back to a deterministic,
+# no-network mock mode whenever no key is configured, so the feature is
+# fully demoable without live credentials.
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
+LLM_PROVIDER = os.getenv('LLM_PROVIDER') or ('openai' if OPENAI_API_KEY else 'mock')
+
 ROOT_URLCONF = 'AI_News.urls'
 
 TEMPLATES = [
