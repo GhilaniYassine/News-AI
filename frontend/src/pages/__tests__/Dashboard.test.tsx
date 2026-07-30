@@ -197,6 +197,54 @@ describe('Dashboard', () => {
     expect(screen.getAllByPlaceholderText(/ask about news/i)[0]).toBeInTheDocument();
   });
 
+  it('reports the active filter chip via aria-pressed', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    await waitFor(() => expect(newsApi.list).toHaveBeenCalled());
+    const allChip = screen.getByRole('button', { name: 'All' });
+    const scienceChip = screen.getByRole('button', { name: 'Science' });
+    expect(allChip).toHaveAttribute('aria-pressed', 'true');
+    expect(scienceChip).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(scienceChip);
+
+    expect(allChip).toHaveAttribute('aria-pressed', 'false');
+    expect(scienceChip).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('closes the chat panel when Escape is pressed', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    await waitFor(() => expect(newsApi.list).toHaveBeenCalled());
+    await user.click(screen.getAllByRole('button', { name: 'Press to Chat' })[0]);
+    await screen.findAllByPlaceholderText(/ask about news/i);
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryAllByPlaceholderText(/ask about news/i)).toHaveLength(0);
+  });
+
+  it('labels the mobile chat overlay backdrop so it can close the panel accessibly', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    await waitFor(() => expect(newsApi.list).toHaveBeenCalled());
+    await user.click(screen.getAllByRole('button', { name: 'Press to Chat' })[0]);
+
+    expect(await screen.findByRole('button', { name: 'Close chat overlay' })).toBeInTheDocument();
+  });
+
   it('keeps the AI side panel container visible (non-zero width) when chat is closed', async () => {
     vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
     vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });

@@ -93,6 +93,7 @@ const TrendingCarousel: React.FC = () => {
               variant="glass"
               size="icon"
               onClick={() => scroll('left')}
+              aria-label="Scroll trending stories left"
             >
               <ChevronLeft className="w-5 h-5" />
             </Button>
@@ -100,6 +101,7 @@ const TrendingCarousel: React.FC = () => {
               variant="glass"
               size="icon"
               onClick={() => scroll('right')}
+              aria-label="Scroll trending stories right"
             >
               <ChevronRight className="w-5 h-5" />
             </Button>

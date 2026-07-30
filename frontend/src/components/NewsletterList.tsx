@@ -118,8 +118,18 @@ const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead, on
                   </div>
                 </div>
                 
-                <h2 className="text-lg font-semibold text-white mb-2 leading-tight hover:text-accent transition-colors cursor-pointer"
-                    onClick={() => onRead(newsletter)}>
+                <h2
+                  className="text-lg font-semibold text-white mb-2 leading-tight hover:text-accent transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onRead(newsletter)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onRead(newsletter);
+                    }
+                  }}
+                >
                   {newsletter.title}
                 </h2>
                 

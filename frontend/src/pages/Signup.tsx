@@ -160,9 +160,11 @@ const Signup: React.FC = () => {
                 }`}
                 placeholder="Enter your full name"
                 disabled={isLoading}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'name-error' : undefined}
               />
               {errors.name && (
-                <p className="mt-1 text-sm text-destructive">{errors.name}</p>
+                <p id="name-error" className="mt-1 text-sm text-destructive">{errors.name}</p>
               )}
             </div>
 
@@ -181,9 +183,11 @@ const Signup: React.FC = () => {
                 }`}
                 placeholder="Enter your email"
                 disabled={isLoading}
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'email-error' : undefined}
               />
               {errors.email && (
-                <p className="mt-1 text-sm text-destructive">{errors.email}</p>
+                <p id="email-error" className="mt-1 text-sm text-destructive">{errors.email}</p>
               )}
             </div>
 
@@ -203,6 +207,8 @@ const Signup: React.FC = () => {
                   }`}
                   placeholder="Create a password"
                   disabled={isLoading}
+                  aria-invalid={!!errors.password}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
                 />
                 <button
                   type="button"
@@ -232,7 +238,7 @@ const Signup: React.FC = () => {
                 </div>
               )}
               {errors.password && (
-                <p className="mt-1 text-sm text-destructive">{errors.password}</p>
+                <p id="password-error" className="mt-1 text-sm text-destructive">{errors.password}</p>
               )}
             </div>
 
@@ -252,6 +258,8 @@ const Signup: React.FC = () => {
                   }`}
                   placeholder="Confirm your password"
                   disabled={isLoading}
+                  aria-invalid={!!errors.confirmPassword}
+                  aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
                 />
                 <button
                   type="button"
@@ -264,22 +272,26 @@ const Signup: React.FC = () => {
                 </button>
               </div>
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-destructive">{errors.confirmPassword}</p>
+                <p id="confirmPassword-error" className="mt-1 text-sm text-destructive">{errors.confirmPassword}</p>
               )}
             </div>
 
             {/* Topics Selection */}
-            <div>
-              <label className="block text-sm font-medium text-white mb-3">
+            <fieldset className="border-0 p-0 m-0">
+              <legend className="block text-sm font-medium text-white mb-3 p-0">
                 Topics of Interest
-              </label>
-              <div className="grid grid-cols-2 gap-2">
+              </legend>
+              <div
+                className="grid grid-cols-2 gap-2"
+                aria-describedby={errors.topics ? 'topics-error' : undefined}
+              >
                 {topicsOptions.map((topic) => (
                   <button
                     key={topic}
                     type="button"
                     onClick={() => toggleTopic(topic)}
                     disabled={isLoading}
+                    aria-pressed={formData.topics.includes(topic)}
                     className={`p-3 rounded-md border text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                       formData.topics.includes(topic)
                         ? 'bg-accent/20 border-accent text-accent'
@@ -292,9 +304,9 @@ const Signup: React.FC = () => {
                 ))}
               </div>
               {errors.topics && (
-                <p className="mt-1 text-sm text-destructive">{errors.topics}</p>
+                <p id="topics-error" className="mt-1 text-sm text-destructive">{errors.topics}</p>
               )}
-            </div>
+            </fieldset>
 
             {/* Submit Button */}
             <Button 

@@ -84,4 +84,23 @@ describe('Login', () => {
     await user.click(screen.getByRole('button', { name: /show password/i }));
     expect(passwordInput).toHaveAttribute('type', 'text');
   });
+
+  it('marks invalid fields with aria-invalid and links them to their error message', async () => {
+    const user = userEvent.setup();
+    render(<Login />);
+
+    const emailInput = screen.getByLabelText(/email/i);
+    const passwordInput = screen.getByLabelText(/^password$/i);
+    expect(emailInput).toHaveAttribute('aria-invalid', 'false');
+    expect(passwordInput).toHaveAttribute('aria-invalid', 'false');
+
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    const emailError = await screen.findByText(/email is required/i);
+    const passwordError = screen.getByText(/password is required/i);
+    expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+    expect(emailInput).toHaveAttribute('aria-describedby', emailError.id);
+    expect(passwordInput).toHaveAttribute('aria-invalid', 'true');
+    expect(passwordInput).toHaveAttribute('aria-describedby', passwordError.id);
+  });
 });
