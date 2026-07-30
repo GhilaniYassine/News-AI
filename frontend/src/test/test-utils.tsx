@@ -3,6 +3,7 @@ import { render, RenderOptions } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { UIProvider } from '@/context/UIContext';
+import { CommandPaletteProvider } from '@/context/CommandPaletteContext';
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -24,7 +25,9 @@ function renderWithProviders(ui: ReactElement, options?: Omit<RenderOptions, 'wr
     return (
       <QueryClientProvider client={queryClient}>
         <UIProvider>
-          <MemoryRouter>{children}</MemoryRouter>
+          <CommandPaletteProvider>
+            <MemoryRouter>{children}</MemoryRouter>
+          </CommandPaletteProvider>
         </UIProvider>
       </QueryClientProvider>
     );
