@@ -73,6 +73,7 @@ export interface AuthUser {
   last_name: string;
   role: string;
   is_vip: boolean;
+  preferred_categories: string[];
 }
 
 export interface RegisterPayload {
@@ -81,6 +82,7 @@ export interface RegisterPayload {
   last_name: string;
   password: string;
   password2: string;
+  preferred_categories?: string[];
 }
 
 export const authApi = {
@@ -108,6 +110,7 @@ export interface Newsletter {
   summary: string;
   readTime: number;
   link?: string;
+  isSaved: boolean;
 }
 
 interface ArticleResponse {
@@ -122,6 +125,7 @@ interface ArticleResponse {
   readTime: number;
   content?: string;
   link?: string;
+  isSaved: boolean;
 }
 
 interface PaginatedResponse<T> {
@@ -144,6 +148,7 @@ function toNewsletter(article: ArticleResponse): Newsletter {
     summary: article.summary,
     readTime: article.readTime,
     link: article.link,
+    isSaved: article.isSaved,
   };
 }
 
@@ -164,6 +169,12 @@ export const newsApi = {
     return { newsletters: response.results.map(toNewsletter), count: response.count };
   },
   get: async (id: string): Promise<Newsletter> => toNewsletter(await apiFetch<ArticleResponse>(`/articles/${id}/`)),
+  listSaved: async (): Promise<{ newsletters: Newsletter[]; count: number }> => {
+    const response = await apiFetch<PaginatedResponse<ArticleResponse>>('/articles/saved/');
+    return { newsletters: response.results.map(toNewsletter), count: response.count };
+  },
+  save: (id: string) => apiFetch<void>(`/articles/${id}/save/`, { method: 'POST' }),
+  unsave: (id: string) => apiFetch<void>(`/articles/${id}/save/`, { method: 'DELETE' }),
 };
 
 export const chatApi = {

@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { MessageSquare, Filter, Sparkles } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { MessageSquare, Filter, Sparkles, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUI } from '@/context/UIContext';
@@ -14,17 +14,40 @@ import AISidePanel from '@/components/AISidePanel';
 import NavBar from '@/components/NavBar';
 
 const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'];
+const SAVED_FILTER = 'Saved';
 
 const Dashboard: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { isChatOpen, toggleChat } = useUI();
+  const queryClient = useQueryClient();
   const [selectedNewsletter, setSelectedNewsletter] = useState<Newsletter | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('All');
+  const appliedPreferenceRef = useRef(false);
+
+  // Default the feed to the user's first preferred category on first load,
+  // without overriding a filter they've since picked themselves.
+  useEffect(() => {
+    if (appliedPreferenceRef.current) return;
+    if (user && user.preferred_categories.length > 0) {
+      setActiveFilter(user.preferred_categories[0]);
+    }
+    if (user) appliedPreferenceRef.current = true;
+  }, [user]);
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['articles', activeFilter],
-    queryFn: () => newsApi.list({ category: activeFilter }),
+    queryFn: () => activeFilter === SAVED_FILTER
+      ? newsApi.listSaved()
+      : newsApi.list({ category: activeFilter }),
     enabled: isAuthenticated,
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: (newsletter: Newsletter) =>
+      newsletter.isSaved ? newsApi.unsave(newsletter.id) : newsApi.save(newsletter.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['articles'] });
+    },
   });
 
   const filteredNewsletters = data?.newsletters ?? [];
@@ -53,7 +76,7 @@ const Dashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       <NavBar />
-      
+
       <div className="pt-16">
         {/* Top Bar */}
         <div className="border-b border-border bg-surface/50 backdrop-blur-sm sticky top-16 z-40">
@@ -61,7 +84,7 @@ const Dashboard: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <h1 className="text-2xl font-bold text-white">Your Newsletters</h1>
-                
+
                 {/* Filter Chips */}
                 <div className="flex gap-2 overflow-x-auto">
                   {categories.map((category) => (
@@ -77,6 +100,17 @@ const Dashboard: React.FC = () => {
                       {category}
                     </button>
                   ))}
+                  <button
+                    onClick={() => setActiveFilter(SAVED_FILTER)}
+                    className={`flex items-center gap-1 px-3 py-1 text-sm rounded-full whitespace-nowrap transition-all ${
+                      activeFilter === SAVED_FILTER
+                        ? 'bg-accent text-white'
+                        : 'bg-surface text-text-muted hover:bg-accent/20 hover:text-accent'
+                    }`}
+                  >
+                    <Bookmark className="w-3 h-3" />
+                    Saved
+                  </button>
                 </div>
               </div>
 
@@ -114,6 +148,7 @@ const Dashboard: React.FC = () => {
                 <NewsletterList
                   newsletters={filteredNewsletters}
                   onRead={handleReadNewsletter}
+                  onToggleSave={(newsletter) => saveMutation.mutate(newsletter)}
                 />
               )}
             </div>

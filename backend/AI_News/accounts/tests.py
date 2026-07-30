@@ -57,6 +57,24 @@ class TestRegister:
 
         assert response.status_code == 400
 
+    def test_register_stores_preferred_categories(self, api_client, register_payload):
+        register_payload['preferred_categories'] = ['Tech', 'Science']
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 201
+        assert response.data['preferred_categories'] == ['Tech', 'Science']
+
+    def test_register_defaults_preferred_categories_to_empty(self, api_client, register_payload):
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+        assert response.data['preferred_categories'] == []
+
+    def test_register_rejects_unknown_category(self, api_client, register_payload):
+        register_payload['preferred_categories'] = ['NotARealCategory']
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 400
+        assert 'preferred_categories' in response.data
+
 
 @pytest.mark.django_db
 class TestLoginLogoutMe:

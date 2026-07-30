@@ -31,8 +31,12 @@ export const useAuth = () => {
     email: string,
     password: string,
     password2: string,
+    preferredCategories: string[] = [],
   ) => {
-    await authApi.register({ email, first_name: firstName, last_name: lastName, password, password2 });
+    await authApi.register({
+      email, first_name: firstName, last_name: lastName, password, password2,
+      preferred_categories: preferredCategories,
+    });
     await login(email, password);
   }, [login]);
 
