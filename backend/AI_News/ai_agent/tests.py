@@ -1,3 +1,96 @@
-from django.test import TestCase
+import pytest
+from rest_framework.test import APIClient
 
-# Create your tests here.
+from news.models import Article, Category, Feed
+
+from . import llm
+from .views import relevant_articles
+
+
+@pytest.fixture
+def api_client():
+    return APIClient()
+
+
+@pytest.fixture
+def feed():
+    return Feed.objects.create(name='Test Feed', url='https://example.com/feed.xml', category=Category.TECH)
+
+
+@pytest.fixture(autouse=True)
+def mock_llm_provider(settings):
+    settings.LLM_PROVIDER = 'mock'
+
+
+class TestExtractiveSummary:
+    def test_returns_first_two_sentences(self):
+        text = 'First sentence. Second sentence. Third sentence that should be cut.'
+        assert llm.summarize(text) == 'First sentence. Second sentence.'
+
+    def test_empty_input_returns_empty_string(self):
+        assert llm.summarize('') == ''
+        assert llm.summarize(None) == ''
+
+
+@pytest.mark.django_db
+class TestMockChat:
+    def test_tech_summary_falls_back_to_canned_when_no_articles(self):
+        response = llm.chat('summarize tech for me')
+        assert 'AI chips surge' in response
+
+    def test_tech_summary_uses_live_articles_when_available(self, feed):
+        Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Real headline',
+            source=feed.name, category=Category.TECH,
+        )
+        response = llm.chat('summarize tech for me')
+
+        assert 'Real headline' in response
+        assert 'You have 1 tech article' in response
+
+    def test_default_fallback_for_unmatched_message(self):
+        response = llm.chat('hello there')
+        assert 'Tech, Finance, World' in response
+
+    def test_brief_mode_keyword(self):
+        response = llm.chat('enable brief mode please')
+        assert 'Brief mode activated' in response
+
+
+@pytest.mark.django_db
+class TestRelevantArticles:
+    def test_filters_by_matched_category(self, feed):
+        tech_article = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Tech piece',
+            source=feed.name, category=Category.TECH,
+        )
+        sports_feed = Feed.objects.create(name='Sports Feed', url='https://example.com/sports.xml', category=Category.SPORTS)
+        Article.objects.create(
+            feed=sports_feed, guid='g2', link='https://x.test/2', title='Sports piece',
+            source=sports_feed.name, category=Category.SPORTS,
+        )
+
+        results = relevant_articles('tell me about tech news')
+
+        assert results == [tech_article]
+
+    def test_no_keyword_match_returns_recent_across_categories(self, feed):
+        Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Some piece',
+            source=feed.name, category=Category.TECH,
+        )
+        results = relevant_articles('hello')
+        assert len(results) == 1
+
+
+@pytest.mark.django_db
+class TestChatEndpoint:
+    def test_returns_content_for_valid_message(self, api_client):
+        response = api_client.post('/api/chat/', {'message': 'hello'}, format='json')
+
+        assert response.status_code == 200
+        assert 'content' in response.data
+
+    def test_rejects_empty_message(self, api_client):
+        response = api_client.post('/api/chat/', {'message': ''}, format='json')
+        assert response.status_code == 400
