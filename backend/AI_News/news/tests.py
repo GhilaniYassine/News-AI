@@ -3,10 +3,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+from django.core.management import call_command
 from rest_framework.test import APIClient
 
 from .models import Article, Category, Feed
-from .tasks import fetch_feed
+from .seed_feeds import SEED_FEEDS
+from .tasks import fetch_all_feeds, fetch_feed, summarize_article
 
 
 def make_entry(guid, title='A title', link=None, summary='Some summary text.', tags=None):
@@ -79,6 +81,70 @@ class TestFetchFeed:
 
         assert created == 0
         mocked_parse.assert_not_called()
+
+    def test_parse_exception_is_caught_and_recorded(self, feed):
+        with patch('news.tasks.feedparser.parse', side_effect=ConnectionError('DNS failure')):
+            created = fetch_feed(feed.id)
+
+        assert created == 0
+        feed.refresh_from_db()
+        assert feed.last_fetch_status == 'error: DNS failure'
+        assert feed.last_fetched_at is not None
+
+    def test_oversized_fields_are_clamped_not_dropped(self, feed):
+        entry = SimpleNamespace(
+            id='g' * 900,
+            link='https://example.com/' + 'l' * 1200,
+            title='Oversized entry',
+            summary='fine',
+            published_parsed=time.gmtime(),
+            tags=[],
+            media_content=[{'url': 'https://example.com/' + 'i' * 1200}],
+            links=[],
+        )
+        parsed = make_parsed([entry])
+        with patch('news.tasks.feedparser.parse', return_value=parsed):
+            created = fetch_feed(feed.id)
+
+        assert created == 1
+        article = Article.objects.get()
+        assert len(article.guid) == 500
+        assert len(article.link) == 1000
+        assert len(article.image_url) == 1000
+
+    def test_dedup_race_is_isolated_not_fatal(self, feed):
+        # Pre-create the row to simulate a concurrent fetch winning the race
+        # between our exists-check and our create() call.
+        Article.objects.create(
+            feed=feed, guid='racing-guid', link='https://x.test/a', title='Already there',
+            source=feed.name, category=Category.TECH,
+        )
+        parsed = make_parsed([make_entry('racing-guid'), make_entry('unique-guid')])
+
+        with patch('news.tasks.feedparser.parse', return_value=parsed), \
+                patch('news.tasks.Article.objects.filter') as mocked_filter:
+            # Simulate the dedup query missing the race winner (stale read).
+            mocked_filter.return_value.values_list.return_value = []
+            created = fetch_feed(feed.id)
+
+        assert created == 1
+        assert Article.objects.filter(guid='unique-guid').exists()
+
+    def test_dedup_is_a_single_batched_query_not_one_per_entry(self, feed):
+        # fetch_feed's only Article.objects.filter() call is the batched
+        # guid__in dedup lookup before the loop - spy on it (wraps=, so the
+        # real query still runs) and assert it's called once regardless of
+        # entry count, proving the old per-entry exists() N+1 is gone.
+        entries = [make_entry(f'guid-{i}') for i in range(5)]
+        parsed = make_parsed(entries)
+        real_filter = Article.objects.filter
+
+        with patch('news.tasks.feedparser.parse', return_value=parsed), \
+                patch('news.tasks.Article.objects.filter', wraps=real_filter) as mocked_filter:
+            created = fetch_feed(feed.id)
+
+        assert created == 5
+        assert mocked_filter.call_count == 1
 
 
 @pytest.mark.django_db
@@ -225,3 +291,73 @@ class TestSavedArticles:
     def test_saved_list_requires_authentication(self, api_client):
         response = api_client.get('/api/articles/saved/')
         assert response.status_code in (401, 403)
+
+
+@pytest.mark.django_db
+class TestSummarizeArticleTask:
+    def test_populates_summary_field(self, feed, settings):
+        settings.LLM_PROVIDER = 'mock'
+        article = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='T', source=feed.name,
+            category=Category.TECH, content='First sentence. Second sentence. Third sentence.',
+        )
+
+        summarize_article(article.id)
+
+        article.refresh_from_db()
+        assert article.summary == 'First sentence. Second sentence.'
+        assert article.summary_generated_at is not None
+
+    def test_missing_article_is_a_no_op(self):
+        summarize_article(999999)  # should not raise
+
+    def test_article_with_no_content_or_excerpt_is_skipped(self, feed):
+        article = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='T', source=feed.name,
+            category=Category.TECH, content='', excerpt='',
+        )
+
+        summarize_article(article.id)
+
+        article.refresh_from_db()
+        assert article.summary == ''
+        assert article.summary_generated_at is None
+
+
+@pytest.mark.django_db
+class TestFetchAllFeeds:
+    def test_fans_out_to_every_active_feed(self):
+        active_1 = Feed.objects.create(name='A', url='https://x.test/a.xml', category=Category.TECH)
+        active_2 = Feed.objects.create(name='B', url='https://x.test/b.xml', category=Category.WORLD)
+        Feed.objects.create(name='C', url='https://x.test/c.xml', category=Category.SPORTS, is_active=False)
+
+        with patch('news.tasks.fetch_feed.delay') as mocked_delay:
+            count = fetch_all_feeds()
+
+        assert count == 2
+        called_ids = {call.args[0] for call in mocked_delay.call_args_list}
+        assert called_ids == {active_1.id, active_2.id}
+
+    def test_no_active_feeds_is_a_no_op(self):
+        with patch('news.tasks.fetch_feed.delay') as mocked_delay:
+            count = fetch_all_feeds()
+
+        assert count == 0
+        mocked_delay.assert_not_called()
+
+
+@pytest.mark.django_db
+class TestSeedFeedsCommand:
+    def test_creates_all_seed_feeds(self):
+        call_command('seed_feeds')
+        assert Feed.objects.count() == len(SEED_FEEDS)
+
+    def test_is_idempotent(self):
+        call_command('seed_feeds')
+        call_command('seed_feeds')
+        assert Feed.objects.count() == len(SEED_FEEDS)
+
+    def test_covers_all_eight_categories(self):
+        call_command('seed_feeds')
+        categories_present = set(Feed.objects.values_list('category', flat=True))
+        assert categories_present == {choice.value for choice in Category}

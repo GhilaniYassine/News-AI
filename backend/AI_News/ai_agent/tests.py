@@ -52,9 +52,48 @@ class TestMockChat:
         response = llm.chat('hello there')
         assert 'Tech, Finance, World' in response
 
+    def test_default_fallback_lists_all_eight_categories(self):
+        response = llm.chat('hello there')
+        for category in Category:
+            assert category.label in response
+
     def test_brief_mode_keyword(self):
         response = llm.chat('enable brief mode please')
         assert 'Brief mode activated' in response
+
+    def test_culture_keyword_returns_digest(self, feed):
+        culture_feed = Feed.objects.create(name='Culture Feed', url='https://x.test/c.xml', category=Category.CULTURE)
+        Article.objects.create(
+            feed=culture_feed, guid='c1', link='https://x.test/c1', title='Culture headline',
+            source=culture_feed.name, category=Category.CULTURE,
+        )
+        response = llm.chat('culture news today')
+        assert 'Culture headline' in response
+
+    def test_science_keyword_falls_back_to_canned_when_no_articles(self):
+        response = llm.chat('science discoveries this week')
+        assert 'genomics' in response
+
+    def test_summarize_today_pluralizes_single_article_correctly(self, feed):
+        Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Solo article',
+            source=feed.name, category=Category.TECH,
+        )
+        response = llm.chat('summarize today for me')
+        assert '1 article' in response
+        assert '1 articles' not in response
+
+    def test_summarize_today_pluralizes_multiple_articles_correctly(self, feed):
+        Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='First',
+            source=feed.name, category=Category.TECH,
+        )
+        Article.objects.create(
+            feed=feed, guid='g2', link='https://x.test/2', title='Second',
+            source=feed.name, category=Category.TECH,
+        )
+        response = llm.chat('summarize today for me')
+        assert '2 articles' in response
 
 
 @pytest.mark.django_db

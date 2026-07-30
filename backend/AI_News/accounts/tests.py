@@ -75,6 +75,33 @@ class TestRegister:
         assert response.status_code == 400
         assert 'preferred_categories' in response.data
 
+    def test_register_normalizes_email_case(self, api_client, register_payload):
+        register_payload['email'] = 'MixedCase@Example.com'
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 201
+        assert response.data['email'] == 'mixedcase@example.com'
+        assert CustomUser.objects.get(pk=response.data['id']).username == 'mixedcase@example.com'
+
+    def test_register_rejects_email_over_150_chars(self, api_client, register_payload):
+        # username = email, and AbstractUser.username caps at 150 chars even
+        # though EmailField allows up to 254 - without validation this used
+        # to crash with a raw 500 at the DB layer instead of a clean 400.
+        register_payload['email'] = f'{"a" * 145}@x.com'  # 154 chars total
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 400
+        assert 'email' in response.data
+
+    def test_register_password_similar_to_email_rejected(self, api_client, register_payload):
+        register_payload['email'] = 'similarpass@example.com'
+        register_payload['password'] = 'similarpass'
+        register_payload['password2'] = 'similarpass'
+        response = api_client.post('/api/auth/register/', register_payload, format='json')
+
+        assert response.status_code == 400
+        assert 'similar' in str(response.data).lower()
+
 
 @pytest.mark.django_db
 class TestLoginLogoutMe:
@@ -144,6 +171,69 @@ class TestLoginLogoutMe:
         )
         assert api_client.session.get_expire_at_browser_close() is False
         assert api_client.session.get_expiry_age() == 30 * 24 * 60 * 60
+
+    def test_login_case_insensitive_email(self, api_client, register_payload):
+        # Regression: registration normalizes email to lowercase, so login
+        # must too, or a user who registered as "John@x.com" (stored as
+        # "john@x.com") couldn't log back in typing it differently.
+        register_payload['email'] = 'CaseTest@Example.com'
+        api_client.post('/api/auth/register/', register_payload, format='json')
+
+        response = api_client.post(
+            '/api/auth/login/',
+            {'email': 'casetest@example.com', 'password': register_payload['password']},
+            format='json',
+        )
+        assert response.status_code == 200
+
+
+@pytest.mark.django_db
+class TestCSRFView:
+    def test_get_sets_csrf_cookie(self, api_client):
+        response = api_client.get('/api/auth/csrf/')
+
+        assert response.status_code == 200
+        assert 'csrftoken' in response.cookies
+
+
+@pytest.mark.django_db
+class TestThrottling:
+    def test_login_is_throttled_after_quota(self, api_client):
+        for _ in range(10):
+            response = api_client.post(
+                '/api/auth/login/', {'email': 'nobody@example.com', 'password': 'wrong'}, format='json',
+            )
+            assert response.status_code == 401
+
+        throttled = api_client.post(
+            '/api/auth/login/', {'email': 'nobody@example.com', 'password': 'wrong'}, format='json',
+        )
+        assert throttled.status_code == 429
+
+
+@pytest.mark.django_db
+class TestUpdatePreferences:
+    def _login(self, api_client, email='prefs@example.com', password='S0meStrongPass!'):
+        CustomUser.objects.create_user(username=email, email=email, password=password)
+        api_client.post('/api/auth/login/', {'email': email, 'password': password}, format='json')
+
+    def test_patch_updates_preferred_categories(self, api_client):
+        self._login(api_client)
+        response = api_client.patch('/api/auth/me/', {'preferred_categories': ['World', 'Science']}, format='json')
+
+        assert response.status_code == 200
+        assert response.data['preferred_categories'] == ['World', 'Science']
+        assert api_client.get('/api/auth/me/').data['preferred_categories'] == ['World', 'Science']
+
+    def test_patch_rejects_invalid_category(self, api_client):
+        self._login(api_client)
+        response = api_client.patch('/api/auth/me/', {'preferred_categories': ['NotReal']}, format='json')
+
+        assert response.status_code == 400
+
+    def test_patch_requires_authentication(self, api_client):
+        response = api_client.patch('/api/auth/me/', {'preferred_categories': ['Tech']}, format='json')
+        assert response.status_code in (401, 403)
 
 
 @pytest.mark.django_db

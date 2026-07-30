@@ -4,7 +4,7 @@ from datetime import timezone as dt_timezone
 
 import feedparser
 from celery import shared_task
-from django.db import DataError, IntegrityError
+from django.db import DataError, IntegrityError, transaction
 from django.utils import timezone
 
 from .models import Article, Feed
@@ -82,19 +82,25 @@ def fetch_feed(feed_id):
         if not guid or guid in existing_guids:
             continue
         try:
-            article = Article.objects.create(
-                feed=feed,
-                guid=_clip(guid, GUID_MAX_LENGTH),
-                link=_clip(getattr(entry, 'link', ''), LINK_MAX_LENGTH),
-                title=_clip(getattr(entry, 'title', '') or '(untitled)', TITLE_MAX_LENGTH),
-                source=feed.name,
-                category=feed.category,
-                tags=_entry_tags(entry),
-                image_url=_clip(_entry_image(entry), IMAGE_URL_MAX_LENGTH),
-                excerpt=_clip(getattr(entry, 'summary', ''), EXCERPT_MAX_LENGTH),
-                content=getattr(entry, 'summary', '') or '',
-                published_at=_entry_published(entry),
-            )
+            # A savepoint, not a bare create(): if this task ever runs
+            # inside an ambient transaction (e.g. under pytest-django's
+            # per-test atomic wrapper, or a future caller with
+            # ATOMIC_REQUESTS), an uncaught IntegrityError would otherwise
+            # poison that entire outer transaction, not just this entry.
+            with transaction.atomic():
+                article = Article.objects.create(
+                    feed=feed,
+                    guid=_clip(guid, GUID_MAX_LENGTH),
+                    link=_clip(getattr(entry, 'link', ''), LINK_MAX_LENGTH),
+                    title=_clip(getattr(entry, 'title', '') or '(untitled)', TITLE_MAX_LENGTH),
+                    source=feed.name,
+                    category=feed.category,
+                    tags=_entry_tags(entry),
+                    image_url=_clip(_entry_image(entry), IMAGE_URL_MAX_LENGTH),
+                    excerpt=_clip(getattr(entry, 'summary', ''), EXCERPT_MAX_LENGTH),
+                    content=getattr(entry, 'summary', '') or '',
+                    published_at=_entry_published(entry),
+                )
         except (IntegrityError, DataError) as exc:
             # IntegrityError: a concurrent fetch created this guid first
             # (check-then-act race with the exists lookup above). DataError:
