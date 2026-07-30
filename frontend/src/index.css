@@ -1,33 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* PulseWave News AI Design System - Dark Editorial Theme */
+/* PulseWave News AI Design System - Light + Dark */
 
 @layer base {
   :root {
-    /* Core Colors - HSL Only */
-    --background: 210 19% 6%;           /* #0B0E11 */
-    --surface: 214 17% 9%;              /* #101418 */
-    --card: 216 19% 11%;                /* #121821 */
-    
-    --text: 217 25% 91%;                /* #E6E9EF */
-    --text-muted: 216 16% 68%;          /* #B3BAC5 */
-    
-    --accent: 217 91% 60%;              /* #3B82F6 Electric Blue */
-    --accent-2: 188 95% 68%;            /* #22D3EE Neon Green */
-    --accent-glow: 217 91% 60%;         /* Same as accent for glow */
-    
-    --danger: 0 84% 60%;                /* #EF4444 */
-    --warning: 43 96% 56%;              /* #F59E0B */
-    --success: 158 64% 52%;             /* #10B981 */
-    
+    /* Core Colors - HSL Only - Light theme (default) */
+    --background: 210 20% 98%;
+    --surface: 210 17% 95%;
+    --card: 0 0% 100%;
+
+    --text: 222 20% 12%;
+    --text-muted: 218 12% 40%;
+    --text-subtle: 218 10% 55%;
+
+    --accent: 217 91% 55%;              /* Electric Blue */
+    --accent-2: 189 85% 41%;            /* Cyan/teal, darkened for AA on white */
+    --accent-glow: 217 91% 55%;
+
+    --danger: 0 72% 45%;
+    --warning: 38 92% 42%;
+    --success: 152 60% 36%;
+    --info: 199 85% 42%;
+
+    /* Category accent colors */
+    --cat-tech: 217 91% 55%;
+    --cat-finance: 189 85% 38%;
+    --cat-world: 25 85% 45%;
+    --cat-health: 142 60% 32%;
+    --cat-culture: 271 60% 50%;
+    --cat-sports: 350 75% 48%;
+    --cat-environment: 158 55% 34%;
+    --cat-science: 245 60% 55%;
+
     /* Semantic Tokens */
     --foreground: var(--text);
     --card-foreground: var(--text);
-    --popover: var(--card);
+    --popover: 0 0% 100%;
     --popover-foreground: var(--text);
     --primary: var(--accent);
     --primary-foreground: 0 0% 100%;
@@ -35,45 +47,100 @@
     --secondary-foreground: var(--text);
     --muted: var(--surface);
     --muted-foreground: var(--text-muted);
+    --accent-foreground: 0 0% 100%;
+    --destructive: var(--danger);
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 15% 88%;
+    --input: 216 15% 91%;
+    --ring: var(--accent);
+
+    /* Design System Tokens */
+    /* Radii */
+    --r-xs: 6px;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+    --r-full: 9999px;
+
+    /* Shadows - soft, cool-tinted, low alpha (harsh black shadows read wrong on light surfaces) */
+    --shadow-xs: 0 1px 2px hsl(220 20% 20% / 0.04);
+    --shadow-sm: 0 1px 3px hsl(220 20% 20% / 0.06), 0 1px 2px hsl(220 20% 20% / 0.04);
+    --shadow-md: 0 6px 18px hsl(220 20% 20% / 0.08), inset 0 1px 0 hsl(0 0% 100% / 0.4);
+    --shadow-lg: 0 18px 50px hsl(220 20% 20% / 0.12);
+    --shadow-xl: 0 28px 70px hsl(220 20% 20% / 0.16);
+    --shadow-glow: 0 0 40px hsl(var(--accent-glow) / 0.18);
+
+    /* Blur & Backdrop */
+    --blur-sm: 6px;
+    --blur-md: 12px;
+    --blur-lg: 20px;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 120ms;
+    --dur-base: 200ms;
+    --dur-moderate: 300ms;
+    --dur-slow: 400ms;
+
+    --radius: var(--r-md);
+  }
+
+  .dark {
+    /* Core Colors - HSL Only - Dark theme */
+    --background: 210 19% 6%;           /* #0B0E11 */
+    --surface: 214 17% 9%;              /* #101418 */
+    --card: 216 19% 11%;                /* #121821 */
+
+    --text: 217 25% 91%;                /* #E6E9EF */
+    --text-muted: 216 16% 68%;          /* #B3BAC5 */
+    --text-subtle: 215 14% 50%;
+
+    --accent: 217 91% 60%;              /* #3B82F6 Electric Blue */
+    --accent-2: 188 95% 68%;            /* #22D3EE Neon Cyan */
+    --accent-glow: 217 91% 60%;
+
+    --danger: 0 84% 60%;                /* #EF4444 */
+    --warning: 43 96% 56%;              /* #F59E0B */
+    --success: 158 64% 52%;             /* #10B981 */
+    --info: 199 89% 60%;
+
+    /* Category accent colors */
+    --cat-tech: 217 91% 60%;
+    --cat-finance: 189 85% 55%;
+    --cat-world: 28 90% 58%;
+    --cat-health: 142 60% 50%;
+    --cat-culture: 271 65% 68%;
+    --cat-sports: 350 80% 62%;
+    --cat-environment: 158 64% 52%;
+    --cat-science: 245 70% 70%;
+
+    /* Semantic Tokens */
+    --foreground: var(--text);
+    --card-foreground: var(--text);
+    --popover: 216 22% 13%;
+    --popover-foreground: var(--text);
+    --primary: var(--accent);
+    --primary-foreground: 0 0% 100%;
+    --secondary: var(--surface);
+    --secondary-foreground: var(--text);
+    --muted: var(--surface);
+    --muted-foreground: var(--text-muted);
+    --accent-foreground: 0 0% 100%;
     --destructive: var(--danger);
     --destructive-foreground: 0 0% 100%;
     --border: 216 19% 15%;              /* Subtle border */
     --input: var(--surface);
     --ring: var(--accent);
-    
-    /* Design System Tokens */
-    /* Radii */
-    --r-xs: 6px;
-    --r-sm: 10px;
-    --r-md: 14px;
-    --r-lg: 18px;
-    --r-full: 9999px;
-    
-    /* Shadows */
+
+    /* Shadows - dark surfaces read correctly with a plain black shadow */
+    --shadow-xs: 0 1px 2px hsl(0 0% 0% / 0.15);
     --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.2);
-    --shadow-md: 
-      0 6px 18px hsl(0 0% 0% / 0.25),
-      inset 0 1px 0 hsl(0 0% 100% / 0.02);
+    --shadow-md: 0 6px 18px hsl(0 0% 0% / 0.25), inset 0 1px 0 hsl(0 0% 100% / 0.02);
     --shadow-lg: 0 18px 50px hsl(0 0% 0% / 0.35);
+    --shadow-xl: 0 28px 70px hsl(0 0% 0% / 0.45);
     --shadow-glow: 0 0 40px hsl(var(--accent-glow) / 0.4);
-    
-    /* Blur & Backdrop */
-    --blur-sm: 6px;
-    --blur-md: 12px;
-    --blur-lg: 20px;
-    
-    /* Typography Scale (rem) */
-    --text-xs: 0.75rem;
-    --text-sm: 0.875rem;
-    --text-base: 1rem;
-    --text-lg: 1.125rem;
-    --text-xl: 1.25rem;
-    --text-2xl: 1.5rem;
-    --text-3xl: 1.875rem;
-    --text-4xl: 2.25rem;
-    --text-5xl: 3rem;
-    
-    --radius: var(--r-md);
   }
 }
 
@@ -81,7 +148,7 @@
   * {
     @apply border-border;
   }
-  
+
   html {
     scroll-behavior: smooth;
   }
@@ -91,108 +158,88 @@
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
   }
-  
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
   }
-  
+
   ::-webkit-scrollbar-track {
     background: hsl(var(--surface));
   }
-  
+
   ::-webkit-scrollbar-thumb {
     background: hsl(var(--text-muted) / 0.3);
     border-radius: 9999px;
   }
-  
+
   ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--text-muted) / 0.5);
   }
 }
 
 @layer components {
-  /* Glassmorphism utility */
+  /* Glassmorphism utility - reserved for surfaces floating over content
+     (sticky nav, command palette). Regular cards/panels stay solid + shadow. */
   .glass {
     backdrop-filter: blur(12px);
     background: hsl(var(--surface) / 0.8);
     border: 1px solid hsl(var(--border) / 0.5);
   }
-  
+
   .glass-strong {
     backdrop-filter: blur(20px);
     background: hsl(var(--card) / 0.9);
     border: 1px solid hsl(var(--border) / 0.6);
   }
-  
+
   /* Gradient utilities */
   .gradient-primary {
     background: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-2)));
   }
-  
+
   .gradient-subtle {
     background: linear-gradient(180deg, hsl(var(--surface)), hsl(var(--background)));
   }
-  
+
   .gradient-glow {
-    background: linear-gradient(135deg, 
-      hsl(var(--accent) / 0.1), 
+    background: linear-gradient(135deg,
+      hsl(var(--accent) / 0.1),
       hsl(var(--accent-2) / 0.1)
     );
   }
-  
+
   /* Interactive utilities */
   .hover-lift {
     @apply transition-all duration-200 hover:-translate-y-1 hover:shadow-lg;
   }
-  
+
   .hover-glow {
     @apply transition-all duration-300;
   }
-  
+
   .hover-glow:hover {
     box-shadow: 0 0 40px hsl(var(--accent-glow) / 0.4);
   }
-  
+
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
-  
+
   /* Content width utilities */
   .content-width {
     @apply max-w-7xl mx-auto px-6;
   }
-  
+
   .content-narrow {
     @apply max-w-4xl mx-auto px-6;
   }
-  
-  /* Animation utilities */
-  .animate-fade-in {
-    animation: fadeIn 0.6s ease-out forwards;
-  }
-  
-  .animate-slide-up {
-    animation: slideUp 0.6s ease-out forwards;
-  }
-  
-  .animate-scale-in {
-    animation: scaleIn 0.4s ease-out forwards;
-  }
-  
-  .animate-pulse-soft {
-    animation: pulseSoft 2s ease-in-out infinite;
-  }
-  
-  .animate-float {
-    animation: float 3s ease-in-out infinite;
-  }
-  
+
   /* Ticker animation */
   .ticker {
     animation: ticker 30s linear infinite;
   }
-  
+
   .ticker:hover {
     animation-play-state: paused;
   }
@@ -204,65 +251,14 @@
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-2)));
   }
-  
+
   .text-gradient-subtle {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg, hsl(var(--text)), hsl(var(--text-muted)));
   }
 }
 
-/* Keyframes */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes pulseSoft {
-  0%, 100% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
+/* Keyframes not covered by tailwind.config.ts's animation system */
 @keyframes ticker {
   0% {
     transform: translateX(100%);
@@ -281,11 +277,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  
+
   .ticker {
     animation: none;
   }
-  
+
   .animate-float {
     animation: none;
   }
