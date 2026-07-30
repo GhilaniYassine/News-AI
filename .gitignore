@@ -3,7 +3,6 @@ env
 .env
 .env.*
 !.env.example
-AI_News/note
 
 # Python
 __pycache__/
@@ -13,6 +12,10 @@ __pycache__/
 
 # Databases
 *.sqlite3
+
+# Django generated
+backend/AI_News/staticfiles/
+backend/AI_News/media/
 
 # Node / frontend
 node_modules/
