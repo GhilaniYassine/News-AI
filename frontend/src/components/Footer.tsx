@@ -9,7 +9,7 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           {/* Brand */}
           <div className="md:col-span-2">
-            <div className="flex items-center gap-2 text-xl font-bold text-white mb-4">
+            <div className="flex items-center gap-2 text-xl font-bold text-foreground mb-4">
               <Waves className="w-6 h-6 text-accent" />
               PulseWave News AI
             </div>
@@ -31,7 +31,7 @@ const Footer: React.FC = () => {
 
           {/* Product Links */}
           <div>
-            <h3 className="font-semibold text-white mb-4">Product</h3>
+            <h3 className="font-semibold text-foreground mb-4">Product</h3>
             <ul className="space-y-3">
               <li><a href="#features" className="text-text-muted hover:text-accent transition-colors">Features</a></li>
               <li><a href="#trending" className="text-text-muted hover:text-accent transition-colors">Trending</a></li>

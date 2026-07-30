@@ -64,7 +64,7 @@ const FeatureGrid: React.FC = () => {
             <Sparkles className="w-4 h-4 text-accent animate-pulse-soft" />
             <span className="text-sm font-medium text-accent">AI Features</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
             News reading, 
             <span className="text-gradient"> reimagined</span>
           </h2>
@@ -86,7 +86,7 @@ const FeatureGrid: React.FC = () => {
               </div>
 
               {/* Content */}
-              <h3 className="text-xl font-semibold text-white mb-4 group-hover:text-accent transition-colors">
+              <h3 className="text-xl font-semibold text-foreground mb-4 group-hover:text-accent transition-colors">
                 {feature.title}
               </h3>
               <p className="text-text-muted mb-6 leading-relaxed">
