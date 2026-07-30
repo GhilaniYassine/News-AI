@@ -13,7 +13,9 @@ test('signup redirects to dashboard, logout/login round-trips, chat responds', a
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByRole('heading', { name: 'Your Newsletters' })).toBeVisible();
+  // The heading reflects the active category filter, which defaults to the
+  // signup topic picked above ("Tech").
+  await expect(page.getByRole('heading', { name: 'Tech News' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign Out' }).click();
   await expect(page).toHaveURL(/\/login/);

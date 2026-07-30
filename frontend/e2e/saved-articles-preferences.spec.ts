@@ -14,8 +14,10 @@ test('signup with a category preference defaults the feed, then save/unsave roun
 
   await expect(page).toHaveURL(/\/dashboard/);
 
-  // The World filter chip should be active by default (preferred category).
-  await expect(page.getByRole('button', { name: 'World' })).toHaveClass(/bg-accent/);
+  // The World nav link should be active by default (preferred category).
+  // { exact: true } avoids matching an article title like "World Cup: ..."
+  // that also renders as an (unrelated) role="button" element.
+  await expect(page.getByRole('link', { name: 'World', exact: true })).toHaveAttribute('data-active', 'true');
   await expect(page.getByText('World News Article')).toBeVisible();
 
   // Save it.
@@ -23,10 +25,10 @@ test('signup with a category preference defaults the feed, then save/unsave roun
   await expect(page.getByRole('button', { name: 'Remove from saved' })).toBeVisible();
 
   // Switch to the Saved view and confirm it's there.
-  await page.getByRole('button', { name: 'Saved', exact: true }).click();
+  await page.getByRole('link', { name: 'Saved', exact: true }).click();
   await expect(page.getByText('World News Article')).toBeVisible();
 
   // Unsave from the Saved view - it should disappear.
   await page.getByRole('button', { name: 'Remove from saved' }).click();
-  await expect(page.getByText('No newsletters yet')).toBeVisible();
+  await expect(page.getByText('No saved articles yet')).toBeVisible();
 });
