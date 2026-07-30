@@ -145,3 +145,83 @@ class TestArticleAPI:
 
         assert 'content' not in list_response.data['results'][0]
         assert detail_response.data['content'] == 'Full article body.'
+
+    def test_isSaved_false_by_default(self, api_client, feed):
+        self._make_article(feed, 'g1', Category.TECH, 'Tech article')
+        response = api_client.get('/api/articles/')
+        assert response.data['results'][0]['isSaved'] is False
+
+
+@pytest.fixture
+def user(db):
+    from accounts.models import CustomUser
+
+    return CustomUser.objects.create_user(username='saver@example.com', email='saver@example.com', password='pw')
+
+
+@pytest.fixture
+def authed_client(user):
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client
+
+
+@pytest.mark.django_db
+class TestSavedArticles:
+    def _make_article(self, feed, guid='g1', title='An article'):
+        return Article.objects.create(
+            feed=feed, guid=guid, link=f'https://x.test/{guid}', title=title,
+            source=feed.name, category=Category.TECH, excerpt='e',
+        )
+
+    def test_save_requires_authentication(self, api_client, feed):
+        article = self._make_article(feed)
+        response = api_client.post(f'/api/articles/{article.id}/save/')
+        assert response.status_code in (401, 403)
+
+    def test_save_then_article_shows_isSaved_true(self, authed_client, feed):
+        article = self._make_article(feed)
+
+        save_response = authed_client.post(f'/api/articles/{article.id}/save/')
+        assert save_response.status_code == 201
+
+        list_response = authed_client.get('/api/articles/')
+        assert list_response.data['results'][0]['isSaved'] is True
+
+    def test_save_is_idempotent(self, authed_client, feed, user):
+        from .models import SavedArticle
+
+        article = self._make_article(feed)
+        authed_client.post(f'/api/articles/{article.id}/save/')
+        authed_client.post(f'/api/articles/{article.id}/save/')
+
+        assert SavedArticle.objects.filter(user=user, article=article).count() == 1
+
+    def test_unsave_removes_it(self, authed_client, feed):
+        article = self._make_article(feed)
+        authed_client.post(f'/api/articles/{article.id}/save/')
+
+        response = authed_client.delete(f'/api/articles/{article.id}/save/')
+
+        assert response.status_code == 204
+        assert authed_client.get('/api/articles/saved/').data['count'] == 0
+
+    def test_saved_list_only_shows_own_saves(self, authed_client, feed, django_user_model):
+        other_user = django_user_model.objects.create_user(
+            username='other@example.com', email='other@example.com', password='pw',
+        )
+        mine = self._make_article(feed, guid='mine', title='Mine')
+        theirs = self._make_article(feed, guid='theirs', title='Theirs')
+
+        from .models import SavedArticle
+        SavedArticle.objects.create(user=other_user, article=theirs)
+
+        authed_client.post(f'/api/articles/{mine.id}/save/')
+
+        response = authed_client.get('/api/articles/saved/')
+        assert response.data['count'] == 1
+        assert response.data['results'][0]['title'] == 'Mine'
+
+    def test_saved_list_requires_authentication(self, api_client):
+        response = api_client.get('/api/articles/saved/')
+        assert response.status_code in (401, 403)

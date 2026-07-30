@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Article, Feed
+from .models import Article, Feed, SavedArticle
 
 
 @admin.register(Feed)
@@ -17,3 +17,10 @@ class ArticleAdmin(admin.ModelAdmin):
     list_filter = ('category', 'source')
     search_fields = ('title', 'excerpt')
     ordering = ('-published_at',)
+
+
+@admin.register(SavedArticle)
+class SavedArticleAdmin(admin.ModelAdmin):
+    list_display = ('user', 'article', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = ('user__email', 'article__title')

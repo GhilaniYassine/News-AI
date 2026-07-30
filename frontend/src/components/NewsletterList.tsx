@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
-import { Clock, BookOpen, ChevronDown, ChevronUp, Copy, Check } from 'lucide-react';
+import { Clock, BookOpen, ChevronDown, ChevronUp, Copy, Check, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Newsletter } from '@/lib/api';
 
 interface NewsletterListProps {
   newsletters: Newsletter[];
   onRead: (newsletter: Newsletter) => void;
+  onToggleSave?: (newsletter: Newsletter) => void;
+  savingIds?: Set<string>;
 }
 
-const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead }) => {
+const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead, onToggleSave, savingIds }) => {
   const [expandedSummaries, setExpandedSummaries] = useState<Set<string>>(new Set());
   const [copiedItems, setCopiedItems] = useState<Set<string>>(new Set());
 
@@ -67,10 +69,23 @@ const NewsletterList: React.FC<NewsletterListProps> = ({ newsletters, onRead }) 
   return (
     <div className="space-y-6">
       {newsletters.map((newsletter) => (
-        <article 
+        <article
           key={newsletter.id}
-          className="glass-strong rounded-lg overflow-hidden hover-lift transition-all duration-300"
+          className="relative glass-strong rounded-lg overflow-hidden hover-lift transition-all duration-300"
         >
+          {onToggleSave && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onToggleSave(newsletter)}
+              disabled={savingIds?.has(newsletter.id)}
+              className="absolute top-4 right-4 z-10 text-text-muted hover:text-accent"
+              aria-label={newsletter.isSaved ? 'Remove from saved' : 'Save article'}
+              aria-pressed={newsletter.isSaved}
+            >
+              <Bookmark className={`w-4 h-4 ${newsletter.isSaved ? 'fill-accent text-accent' : ''}`} />
+            </Button>
+          )}
           <div className="p-6">
             {/* Header */}
             <div className="flex flex-col sm:flex-row gap-4 mb-4">

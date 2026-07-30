@@ -60,9 +60,11 @@ describe('Signup', () => {
   it('splits full name into first/last for the register payload', async () => {
     vi.mocked(authApi.register).mockResolvedValue({
       id: 1, email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace', role: 'visitor', is_vip: false,
+      preferred_categories: ['Tech'],
     });
     vi.mocked(authApi.login).mockResolvedValue({
       id: 1, email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace', role: 'visitor', is_vip: false,
+      preferred_categories: ['Tech'],
     });
     const user = userEvent.setup();
     render(<Signup />);
@@ -77,6 +79,7 @@ describe('Signup', () => {
         last_name: 'Lovelace',
         password: 'S0meStrongPass!',
         password2: 'S0meStrongPass!',
+        preferred_categories: ['Tech'],
       });
     });
   });

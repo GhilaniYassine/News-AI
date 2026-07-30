@@ -23,6 +23,12 @@ class CustomUser(AbstractUser):
         help_text='User role determines access level'
     )
 
+    preferred_categories = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='Category names from news.Category the user picked as interests',
+    )
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
 

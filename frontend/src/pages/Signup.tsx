@@ -76,7 +76,7 @@ const Signup: React.FC = () => {
     const lastName = rest.join(' ') || firstName;
 
     try {
-      await signup(firstName, lastName, formData.email, formData.password, formData.confirmPassword);
+      await signup(firstName, lastName, formData.email, formData.password, formData.confirmPassword, formData.topics);
       toast({
         title: "Welcome to PulseWave! 🎉",
         description: `Your account has been created successfully. Enjoy your personalized news experience!`,

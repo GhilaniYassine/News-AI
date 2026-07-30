@@ -48,6 +48,7 @@ describe('Login', () => {
   it('calls the login API with email/password/remember on valid submit', async () => {
     vi.mocked(authApi.login).mockResolvedValue({
       id: 1, email: 'user@example.com', first_name: 'A', last_name: 'B', role: 'visitor', is_vip: false,
+      preferred_categories: [],
     });
     const user = userEvent.setup();
     render(<Login />);
