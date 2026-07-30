@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUI } from '@/context/UIContext';
 import { newsApi, Newsletter } from '@/lib/api';
+import { toast } from '@/hooks/use-toast';
 import NewsletterList from '@/components/NewsletterList';
 import NewsletterListSkeleton from '@/components/NewsletterListSkeleton';
 import ArticleDialog from '@/components/ArticleDialog';
@@ -13,15 +14,21 @@ import ChatPanel from '@/components/ChatPanel';
 import AISidePanel from '@/components/AISidePanel';
 import NavBar from '@/components/NavBar';
 
+const isTypingTarget = (target: EventTarget | null) => {
+  const tag = (target as HTMLElement)?.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || (target as HTMLElement)?.isContentEditable;
+};
+
 const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'];
 const SAVED_FILTER = 'Saved';
 
 const Dashboard: React.FC = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth();
   const { isChatOpen, toggleChat } = useUI();
   const queryClient = useQueryClient();
   const [selectedNewsletter, setSelectedNewsletter] = useState<Newsletter | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('All');
+  const [pendingSaveIds, setPendingSaveIds] = useState<Set<string>>(new Set());
   const appliedPreferenceRef = useRef(false);
 
   // Default the feed to the user's first preferred category on first load,
@@ -48,14 +55,36 @@ const Dashboard: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['articles'] });
     },
+    onError: () => {
+      toast({
+        title: 'Something went wrong',
+        description: "Couldn't update your saved articles. Please try again.",
+        variant: 'destructive',
+      });
+    },
   });
+
+  const handleToggleSave = (newsletter: Newsletter) => {
+    setPendingSaveIds(prev => new Set(prev).add(newsletter.id));
+    saveMutation.mutate(newsletter, {
+      onSettled: () => {
+        setPendingSaveIds(prev => {
+          const next = new Set(prev);
+          next.delete(newsletter.id);
+          return next;
+        });
+      },
+    });
+  };
 
   const filteredNewsletters = data?.newsletters ?? [];
 
-  // Keyboard shortcut for chat
+  // Keyboard shortcut for chat - ignored while typing in a form field, or
+  // Shift+C anywhere (including mid-sentence in the chat input itself)
+  // would hijack the keystroke and close the panel.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey && e.key === 'C') {
+      if (e.shiftKey && e.key === 'C' && !isTypingTarget(e.target)) {
         e.preventDefault();
         toggleChat();
       }
@@ -64,6 +93,14 @@ const Dashboard: React.FC = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleChat]);
+
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-text-muted">Loading...</p>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -131,7 +168,13 @@ const Dashboard: React.FC = () => {
         {/* Main Content */}
         <div className="flex">
           {/* Content Area */}
-          <div className={`flex-1 transition-all duration-300 ${isChatOpen ? 'w-2/3' : 'w-full'}`}>
+          {/* The right panel (below) always shows something - ChatPanel when
+              open, the AISidePanel teaser/CTA otherwise - so this stays at a
+              fixed 2/3 width rather than expanding to fill the space; it
+              used to go w-full when chat was "closed", which also collapsed
+              the AISidePanel's container to w-0, making its whole "Press to
+              Chat" teaser invisible by default. */}
+          <div className="flex-1 w-2/3 transition-all duration-300">
             <div className="content-width py-8">
               {isLoading && <NewsletterListSkeleton />}
               {isError && (
@@ -148,14 +191,15 @@ const Dashboard: React.FC = () => {
                 <NewsletterList
                   newsletters={filteredNewsletters}
                   onRead={handleReadNewsletter}
-                  onToggleSave={(newsletter) => saveMutation.mutate(newsletter)}
+                  onToggleSave={handleToggleSave}
+                  savingIds={pendingSaveIds}
                 />
               )}
             </div>
           </div>
 
           {/* Right Panel */}
-          <div className={`transition-all duration-300 ${isChatOpen ? 'w-1/3' : 'w-0'} overflow-hidden`}>
+          <div className="w-1/3 transition-all duration-300 overflow-hidden">
             {isChatOpen ? <ChatPanel /> : <AISidePanel />}
           </div>
         </div>

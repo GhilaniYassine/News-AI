@@ -4,31 +4,21 @@ import { Button } from '@/components/ui/button';
 import { useUI } from '@/context/UIContext';
 
 const AISidePanel: React.FC = () => {
-  const { toggleChat } = useUI();
+  const { toggleChat, openChatWithMessage } = useUI();
 
   const suggestions = [
     {
       icon: <Sparkles className="w-4 h-4" />,
       text: "Summarize today's top stories",
-      action: () => {
-        toggleChat();
-        // In a real app, we'd also pre-fill the chat input
-      }
     },
     {
       icon: <Zap className="w-4 h-4" />,
-      text: "Show me crypto updates",
-      action: () => {
-        toggleChat();
-      }
+      text: 'Show me crypto updates',
     },
     {
       icon: <MessageSquare className="w-4 h-4" />,
       text: "What's new in tech?",
-      action: () => {
-        toggleChat();
-      }
-    }
+    },
   ];
 
   return (
@@ -70,7 +60,7 @@ const AISidePanel: React.FC = () => {
         {suggestions.map((suggestion, index) => (
           <button
             key={index}
-            onClick={suggestion.action}
+            onClick={() => openChatWithMessage(suggestion.text)}
             className="w-full flex items-center gap-3 p-3 text-left bg-surface/30 hover:bg-surface/60 border border-border/50 hover:border-accent/30 rounded-lg text-text-muted hover:text-white transition-all group"
           >
             <div className="text-accent group-hover:text-accent-2 transition-colors">

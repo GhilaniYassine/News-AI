@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { ChevronLeft, ChevronRight, BookmarkPlus, TrendingUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface TrendingItem {
@@ -140,10 +140,6 @@ const TrendingCarousel: React.FC = () => {
                       </div>
                     )}
                     
-                    {/* Save Button */}
-                    <button className="absolute top-4 right-4 w-8 h-8 bg-surface/80 backdrop-blur-sm hover:bg-surface rounded-full flex items-center justify-center text-text-muted hover:text-accent transition-colors">
-                      <BookmarkPlus className="w-4 h-4" />
-                    </button>
                   </div>
 
                   {/* Content */}
