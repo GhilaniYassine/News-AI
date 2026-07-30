@@ -127,7 +127,7 @@ const NewsletterList: React.FC<NewsletterListProps> = ({
                 </div>
                 
                 <h2
-                  className="text-lg font-semibold text-white mb-2 leading-tight hover:text-accent transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+                  className="text-lg font-semibold text-foreground mb-2 leading-tight hover:text-accent transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
                   role="button"
                   tabIndex={0}
                   onClick={() => onRead(newsletter)}

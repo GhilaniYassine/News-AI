@@ -71,16 +71,16 @@ const ChatPanel: React.FC = () => {
               <Sparkles className="w-4 h-4 text-accent animate-pulse-soft" />
             </div>
             <div>
-              <h3 className="font-semibold text-white">Pulse AI</h3>
+              <h3 className="font-semibold text-foreground">Pulse AI</h3>
               <p className="text-xs text-text-muted">Your news companion</p>
             </div>
           </div>
-          
+
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setChatOpen(false)}
-            className="text-text-muted hover:text-white"
+            className="text-text-muted hover:text-foreground"
             aria-label="Close chat"
           >
             <X className="w-4 h-4" />
@@ -159,7 +159,7 @@ const ChatPanel: React.FC = () => {
             value={inputMessage}
             onChange={(e) => setInputMessage(e.target.value)}
             placeholder="Ask about news, topics, or summaries..."
-            className="flex-1 px-3 py-2 text-sm bg-surface border border-border rounded-md text-white placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            className="flex-1 px-3 py-2 text-sm bg-surface border border-border rounded-md text-foreground placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
             disabled={isTyping}
           />
           <Button

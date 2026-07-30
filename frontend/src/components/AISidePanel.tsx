@@ -36,7 +36,7 @@ const AISidePanel: React.FC = () => {
       </div>
 
       {/* Welcome Text */}
-      <h3 className="text-xl font-semibold text-white mb-2">
+      <h3 className="text-xl font-semibold text-foreground mb-2">
         Hi there! I'm Pulse AI
       </h3>
       <p className="text-text-muted mb-6 leading-relaxed">
@@ -61,7 +61,7 @@ const AISidePanel: React.FC = () => {
           <button
             key={index}
             onClick={() => openChatWithMessage(suggestion.text)}
-            className="w-full flex items-center gap-3 p-3 text-left bg-surface/30 hover:bg-surface/60 border border-border/50 hover:border-accent/30 rounded-lg text-text-muted hover:text-white transition-all group"
+            className="w-full flex items-center gap-3 p-3 text-left bg-surface/30 hover:bg-surface/60 border border-border/50 hover:border-accent/30 rounded-lg text-text-muted hover:text-foreground transition-all group"
           >
             <div className="text-accent group-hover:text-accent-2 transition-colors">
               {suggestion.icon}
