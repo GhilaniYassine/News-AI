@@ -87,12 +87,14 @@ const Dashboard: React.FC = () => {
       if (e.shiftKey && e.key === 'C' && !isTypingTarget(e.target)) {
         e.preventDefault();
         toggleChat();
+      } else if (e.key === 'Escape' && isChatOpen) {
+        toggleChat();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleChat]);
+  }, [toggleChat, isChatOpen]);
 
   if (isAuthLoading) {
     return (
@@ -123,11 +125,12 @@ const Dashboard: React.FC = () => {
                 <h1 className="text-2xl font-bold text-white">Your Newsletters</h1>
 
                 {/* Filter Chips */}
-                <div className="flex gap-2 overflow-x-auto">
+                <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Filter articles by category">
                   {categories.map((category) => (
                     <button
                       key={category}
                       onClick={() => setActiveFilter(category)}
+                      aria-pressed={activeFilter === category}
                       className={`px-3 py-1 text-sm rounded-full whitespace-nowrap transition-all ${
                         activeFilter === category
                           ? 'bg-accent text-white'
@@ -139,6 +142,7 @@ const Dashboard: React.FC = () => {
                   ))}
                   <button
                     onClick={() => setActiveFilter(SAVED_FILTER)}
+                    aria-pressed={activeFilter === SAVED_FILTER}
                     className={`flex items-center gap-1 px-3 py-1 text-sm rounded-full whitespace-nowrap transition-all ${
                       activeFilter === SAVED_FILTER
                         ? 'bg-accent text-white'
@@ -208,7 +212,12 @@ const Dashboard: React.FC = () => {
       {/* Mobile Chat Overlay */}
       {isChatOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => toggleChat()} />
+          <button
+            type="button"
+            aria-label="Close chat overlay"
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm cursor-default"
+            onClick={() => toggleChat()}
+          />
           <div className="absolute right-0 top-0 h-full w-full max-w-md">
             <ChatPanel />
           </div>

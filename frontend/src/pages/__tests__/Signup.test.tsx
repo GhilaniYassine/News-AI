@@ -96,4 +96,30 @@ describe('Signup', () => {
 
     expect(await screen.findByText('An account with this email already exists.')).toBeInTheDocument();
   });
+
+  it('marks the name field invalid and links it to its error message', async () => {
+    const user = userEvent.setup();
+    render(<Signup />);
+
+    const nameInput = screen.getByLabelText(/full name/i);
+    expect(nameInput).toHaveAttribute('aria-invalid', 'false');
+
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    const nameError = await screen.findByText(/name is required/i);
+    expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+    expect(nameInput).toHaveAttribute('aria-describedby', nameError.id);
+  });
+
+  it('groups the topic toggles in a fieldset and reports pressed state', async () => {
+    const user = userEvent.setup();
+    render(<Signup />);
+
+    const techButton = screen.getByRole('button', { name: 'Tech' });
+    expect(techButton).toHaveAttribute('aria-pressed', 'false');
+    expect(techButton.closest('fieldset')).not.toBeNull();
+
+    await user.click(techButton);
+    expect(techButton).toHaveAttribute('aria-pressed', 'true');
+  });
 });

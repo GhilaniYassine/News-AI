@@ -108,9 +108,11 @@ const Login: React.FC = () => {
                 }`}
                 placeholder="Enter your email"
                 disabled={isLoading}
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'email-error' : undefined}
               />
               {errors.email && (
-                <p className="mt-1 text-sm text-destructive">{errors.email}</p>
+                <p id="email-error" className="mt-1 text-sm text-destructive">{errors.email}</p>
               )}
             </div>
 
@@ -130,6 +132,8 @@ const Login: React.FC = () => {
                   }`}
                   placeholder="Enter your password"
                   disabled={isLoading}
+                  aria-invalid={!!errors.password}
+                  aria-describedby={errors.password ? 'password-error' : undefined}
                 />
                 <button
                   type="button"
@@ -142,7 +146,7 @@ const Login: React.FC = () => {
                 </button>
               </div>
               {errors.password && (
-                <p className="mt-1 text-sm text-destructive">{errors.password}</p>
+                <p id="password-error" className="mt-1 text-sm text-destructive">{errors.password}</p>
               )}
             </div>
 
