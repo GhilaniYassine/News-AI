@@ -2,12 +2,13 @@ Django==4.2.7
 python-dotenv==1.0.0
 psycopg2-binary==2.9.10
 Pillow==10.1.0
+djangorestframework==3.15.2
+django-filter==24.3
+django-cors-headers==4.3.1
 
 # Wired up but not yet active in this milestone (activated in upcoming
-# API/RSS/AI milestones): django-cors-headers (DRF + SPA auth), celery/redis
-# (RSS ingestion scheduling), openai (AI summarization/chat, mock fallback
-# when no key is set).
-django-cors-headers==4.3.1
+# RSS/AI milestones): celery/redis (RSS ingestion scheduling), openai
+# (AI summarization/chat, mock fallback when no key is set).
 celery==5.3.4
 redis==5.0.1
 openai==1.3.5
