@@ -10,7 +10,7 @@ const ChatPanel: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const { messages, isTyping, sendMessage } = useChat();
-  const { setChatOpen } = useUI();
+  const { setChatOpen, pendingChatMessage, consumePendingChatMessage } = useUI();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -20,6 +20,16 @@ const ChatPanel: React.FC = () => {
     // Focus input when chat opens
     inputRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    // A quick-suggestion elsewhere in the app (AISidePanel) pre-fills the
+    // input rather than auto-sending, so the user can edit before sending.
+    if (pendingChatMessage) {
+      setInputMessage(pendingChatMessage);
+      consumePendingChatMessage();
+      inputRef.current?.focus();
+    }
+  }, [pendingChatMessage, consumePendingChatMessage]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

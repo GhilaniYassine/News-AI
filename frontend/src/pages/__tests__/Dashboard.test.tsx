@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { render, screen, waitFor } from '@/test/test-utils';
 import { authApi, newsApi } from '@/lib/api';
+import { toast } from '@/hooks/use-toast';
 import Dashboard from '@/pages/Dashboard';
 
 vi.mock('@/lib/api', async () => {
@@ -11,6 +12,11 @@ vi.mock('@/lib/api', async () => {
     authApi: { me: vi.fn(), login: vi.fn(), register: vi.fn(), logout: vi.fn() },
     newsApi: { list: vi.fn(), get: vi.fn(), listSaved: vi.fn(), save: vi.fn(), unsave: vi.fn() },
   };
+});
+
+vi.mock('@/hooks/use-toast', async () => {
+  const actual = await vi.importActual<typeof import('@/hooks/use-toast')>('@/hooks/use-toast');
+  return { ...actual, toast: vi.fn() };
 });
 
 const AUTHENTICATED_USER = {
@@ -31,6 +37,7 @@ describe('Dashboard', () => {
     vi.mocked(newsApi.listSaved).mockReset();
     vi.mocked(newsApi.save).mockReset();
     vi.mocked(newsApi.unsave).mockReset();
+    vi.mocked(toast).mockReset();
   });
 
   it('redirects unauthenticated users away (no article fetch)', async () => {
@@ -114,5 +121,93 @@ describe('Dashboard', () => {
     await waitFor(() => expect(newsApi.save).toHaveBeenCalledWith('1'));
     // invalidateQueries triggers a second call to list() to refresh isSaved
     await waitFor(() => expect(newsApi.list).toHaveBeenCalledTimes(2));
+  });
+
+  it('shows a loading state while auth is resolving, never flashing the newsletters heading', async () => {
+    let resolveMe: (value: typeof AUTHENTICATED_USER) => void = () => {};
+    vi.mocked(authApi.me).mockReturnValue(new Promise((resolve) => { resolveMe = resolve; }));
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    render(<Dashboard />);
+
+    expect(screen.getByText(/loading/i)).toBeInTheDocument();
+    expect(screen.queryByText(/your newsletters/i)).not.toBeInTheDocument();
+
+    resolveMe(AUTHENTICATED_USER);
+
+    expect(await screen.findByText(/your newsletters/i)).toBeInTheDocument();
+  });
+
+  it('shows an error toast when saving fails, rather than failing silently', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 1, newsletters: [SAMPLE_NEWSLETTER] });
+    vi.mocked(newsApi.save).mockRejectedValue(new Error('network error'));
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    await screen.findByText('A real headline');
+    await user.click(screen.getByRole('button', { name: /save article/i }));
+
+    await waitFor(() => {
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'destructive' }));
+    });
+  });
+
+  it('disables the bookmark button while a save is in flight', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 1, newsletters: [SAMPLE_NEWSLETTER] });
+    let resolveSave: () => void = () => {};
+    vi.mocked(newsApi.save).mockReturnValue(new Promise((resolve) => { resolveSave = resolve; }));
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    await screen.findByText('A real headline');
+    const saveButton = screen.getByRole('button', { name: /save article/i });
+    await user.click(saveButton);
+
+    expect(saveButton).toBeDisabled();
+
+    resolveSave();
+    await waitFor(() => expect(saveButton).not.toBeDisabled());
+  });
+
+  it('ignores the Shift+C shortcut while typing in the chat input', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    const user = userEvent.setup();
+    render(<Dashboard />);
+
+    await waitFor(() => expect(newsApi.list).toHaveBeenCalled());
+    const openChatButtons = screen.getAllByRole('button', { name: 'Press to Chat' });
+    await user.click(openChatButtons[0]);
+
+    // Two ChatPanel instances render simultaneously (desktop panel + a
+    // CSS-hidden-on-desktop mobile overlay, same as the Playwright e2e spec
+    // documents) - scope to the first, visible one.
+    const chatInputs = await screen.findAllByPlaceholderText(/ask about news/i);
+    const chatInput = chatInputs[0];
+    await user.type(chatInput, 'Can you help?');
+
+    expect(chatInput).toHaveValue('Can you help?');
+    // If Shift+C had hijacked the keystroke and toggled the panel closed,
+    // this input would have unmounted mid-typing.
+    expect(screen.getAllByPlaceholderText(/ask about news/i)[0]).toBeInTheDocument();
+  });
+
+  it('keeps the AI side panel container visible (non-zero width) when chat is closed', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    render(<Dashboard />);
+
+    // Regression: this container used to collapse to `w-0 overflow-hidden`
+    // whenever chat was closed (the default state), rendering the whole
+    // "Press to Chat" teaser panel invisible even though it was in the DOM.
+    const panelHeading = await screen.findByText("Hi there! I'm Pulse AI");
+    const panelContainer = panelHeading.closest('.transition-all');
+    expect(panelContainer).not.toHaveClass('w-0');
   });
 });
