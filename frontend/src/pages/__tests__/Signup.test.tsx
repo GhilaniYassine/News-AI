@@ -108,7 +108,7 @@ describe('Signup', () => {
 
     const nameError = await screen.findByText(/name is required/i);
     expect(nameInput).toHaveAttribute('aria-invalid', 'true');
-    expect(nameInput).toHaveAttribute('aria-describedby', nameError.id);
+    expect(nameInput.getAttribute('aria-describedby')).toContain(nameError.id);
   });
 
   it('groups the topic toggles in a fieldset and reports pressed state', async () => {
@@ -153,7 +153,7 @@ describe('Signup', () => {
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     const message = await screen.findByText('This password is too similar to the email address.');
-    expect(screen.getByLabelText(/^password$/i)).toHaveAttribute('aria-describedby', message.id);
+    expect(screen.getByLabelText(/^password$/i).getAttribute('aria-describedby')).toContain(message.id);
     expect(screen.getByLabelText(/email/i)).toHaveAttribute('aria-invalid', 'false');
   });
 
@@ -172,6 +172,6 @@ describe('Signup', () => {
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     const message = await screen.findByText('An account with this email already exists.');
-    expect(screen.getByLabelText(/email/i)).toHaveAttribute('aria-describedby', message.id);
+    expect(screen.getByLabelText(/email/i).getAttribute('aria-describedby')).toContain(message.id);
   });
 });

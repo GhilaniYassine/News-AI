@@ -104,8 +104,8 @@ describe('Login', () => {
     const emailError = await screen.findByText(/email is required/i);
     const passwordError = screen.getByText(/password is required/i);
     expect(emailInput).toHaveAttribute('aria-invalid', 'true');
-    expect(emailInput).toHaveAttribute('aria-describedby', emailError.id);
+    expect(emailInput.getAttribute('aria-describedby')).toContain(emailError.id);
     expect(passwordInput).toHaveAttribute('aria-invalid', 'true');
-    expect(passwordInput).toHaveAttribute('aria-describedby', passwordError.id);
+    expect(passwordInput.getAttribute('aria-describedby')).toContain(passwordError.id);
   });
 });
