@@ -92,7 +92,7 @@ const Login: React.FC = () => {
 
         {/* Form Card */}
         <div className="glass-strong rounded-lg p-8 shadow-lg">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} noValidate className="space-y-6">
             {/* Email Field */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-white mb-2">

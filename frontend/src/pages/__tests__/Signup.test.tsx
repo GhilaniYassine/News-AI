@@ -1,0 +1,96 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { render, screen, waitFor } from '@/test/test-utils';
+import { authApi, ApiError } from '@/lib/api';
+import Signup from '@/pages/Signup';
+
+vi.mock('@/lib/api', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/api')>('@/lib/api');
+  return {
+    ...actual,
+    authApi: {
+      me: vi.fn().mockRejectedValue(new Error('not authenticated')),
+      login: vi.fn(),
+      register: vi.fn(),
+      logout: vi.fn(),
+    },
+  };
+});
+
+async function fillRequiredFields(user: ReturnType<typeof userEvent.setup>, name = 'Ada Lovelace') {
+  await user.type(screen.getByLabelText(/full name/i), name);
+  await user.type(screen.getByLabelText(/email/i), 'ada@example.com');
+  await user.type(screen.getByLabelText(/^password$/i), 'S0meStrongPass!');
+  await user.type(screen.getByLabelText(/confirm password/i), 'S0meStrongPass!');
+  await user.click(screen.getByRole('button', { name: 'Tech' }));
+}
+
+describe('Signup', () => {
+  beforeEach(() => {
+    vi.mocked(authApi.register).mockReset();
+    vi.mocked(authApi.login).mockReset();
+  });
+
+  it('shows validation errors when submitted empty', async () => {
+    const user = userEvent.setup();
+    render(<Signup />);
+
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText(/name is required/i)).toBeInTheDocument();
+    expect(screen.getByText(/please select at least one topic/i)).toBeInTheDocument();
+    expect(authApi.register).not.toHaveBeenCalled();
+  });
+
+  it('rejects mismatched passwords', async () => {
+    const user = userEvent.setup();
+    render(<Signup />);
+
+    await user.type(screen.getByLabelText(/full name/i), 'Ada Lovelace');
+    await user.type(screen.getByLabelText(/email/i), 'ada@example.com');
+    await user.type(screen.getByLabelText(/^password$/i), 'S0meStrongPass!');
+    await user.type(screen.getByLabelText(/confirm password/i), 'Different!');
+    await user.click(screen.getByRole('button', { name: 'Tech' }));
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText(/passwords do not match/i)).toBeInTheDocument();
+    expect(authApi.register).not.toHaveBeenCalled();
+  });
+
+  it('splits full name into first/last for the register payload', async () => {
+    vi.mocked(authApi.register).mockResolvedValue({
+      id: 1, email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace', role: 'visitor', is_vip: false,
+    });
+    vi.mocked(authApi.login).mockResolvedValue({
+      id: 1, email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace', role: 'visitor', is_vip: false,
+    });
+    const user = userEvent.setup();
+    render(<Signup />);
+
+    await fillRequiredFields(user);
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    await waitFor(() => {
+      expect(authApi.register).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+        first_name: 'Ada',
+        last_name: 'Lovelace',
+        password: 'S0meStrongPass!',
+        password2: 'S0meStrongPass!',
+      });
+    });
+  });
+
+  it('surfaces the real API error message on failed registration', async () => {
+    vi.mocked(authApi.register).mockRejectedValue(
+      new ApiError('An account with this email already exists.', 400, {}),
+    );
+    const user = userEvent.setup();
+    render(<Signup />);
+
+    await fillRequiredFields(user);
+    await user.click(screen.getByRole('button', { name: /create account/i }));
+
+    expect(await screen.findByText('An account with this email already exists.')).toBeInTheDocument();
+  });
+});
