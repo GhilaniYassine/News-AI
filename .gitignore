@@ -1,4 +1,26 @@
 env
 .env
+.env.*
+!.env.example
 AI_News/note
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Databases
+*.sqlite3
+
+# Node / frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
 
