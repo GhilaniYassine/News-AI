@@ -22,6 +22,9 @@ node_modules/
 dist/
 dist-ssr/
 *.local
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
 
 # Editors / OS
 .vscode/
