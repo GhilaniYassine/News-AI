@@ -18,11 +18,15 @@ test('signup with a category preference defaults the feed, then save/unsave roun
   // { exact: true } avoids matching an article title like "World Cup: ..."
   // that also renders as an (unrelated) role="button" element.
   await expect(page.getByRole('link', { name: 'World', exact: true })).toHaveAttribute('data-active', 'true');
-  await expect(page.getByText('World News Article')).toBeVisible();
+  // Scoped to this one card rather than a bare role/name lookup - the World
+  // feed is real scraped data alongside the seeded fixture, so "Save
+  // article" isn't unique on the page.
+  const fixtureArticle = page.getByRole('article').filter({ hasText: 'World News Article' });
+  await expect(fixtureArticle).toBeVisible();
 
   // Save it.
-  await page.getByRole('button', { name: 'Save article' }).click();
-  await expect(page.getByRole('button', { name: 'Remove from saved' })).toBeVisible();
+  await fixtureArticle.getByRole('button', { name: 'Save article' }).click();
+  await expect(fixtureArticle.getByRole('button', { name: 'Remove from saved' })).toBeVisible();
 
   // Switch to the Saved view and confirm it's there.
   await page.getByRole('link', { name: 'Saved', exact: true }).click();
