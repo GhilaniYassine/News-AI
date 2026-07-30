@@ -49,16 +49,6 @@ describe('Dashboard', () => {
     await waitFor(() => expect(document.title).toBe('Dashboard | PulseWave News AI'));
   });
 
-  it('redirects unauthenticated users away (no article fetch)', async () => {
-    vi.mocked(authApi.me).mockRejectedValue(new Error('not authenticated'));
-    render(<Dashboard />);
-
-    await waitFor(() => {
-      expect(screen.queryByText(/your newsletters/i)).not.toBeInTheDocument();
-    });
-    expect(newsApi.list).not.toHaveBeenCalled();
-  });
-
   it('shows articles once loaded for an authenticated user', async () => {
     vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
     vi.mocked(newsApi.list).mockResolvedValue({ count: 1, newsletters: [SAMPLE_NEWSLETTER] });
@@ -130,21 +120,6 @@ describe('Dashboard', () => {
     await waitFor(() => expect(newsApi.save).toHaveBeenCalledWith('1'));
     // invalidateQueries triggers a second call to list() to refresh isSaved
     await waitFor(() => expect(newsApi.list).toHaveBeenCalledTimes(2));
-  });
-
-  it('shows a loading state while auth is resolving, never flashing the newsletters heading', async () => {
-    let resolveMe: (value: typeof AUTHENTICATED_USER) => void = () => {};
-    vi.mocked(authApi.me).mockReturnValue(new Promise((resolve) => { resolveMe = resolve; }));
-    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
-
-    render(<Dashboard />);
-
-    expect(screen.getByText(/loading/i)).toBeInTheDocument();
-    expect(screen.queryByText(/your newsletters/i)).not.toBeInTheDocument();
-
-    resolveMe(AUTHENTICATED_USER);
-
-    expect(await screen.findByText(/your newsletters/i)).toBeInTheDocument();
   });
 
   it('shows an error toast when saving fails, rather than failing silently', async () => {

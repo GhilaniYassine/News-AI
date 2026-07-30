@@ -1,33 +1,31 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Navigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { MessageSquare, Filter, Sparkles, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUI } from '@/context/UIContext';
+import { useCommandPalette } from '@/context/CommandPaletteContext';
 import { newsApi, Newsletter } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { isTypingTarget } from '@/lib/keyboard';
 import NewsletterList from '@/components/NewsletterList';
 import NewsletterListSkeleton from '@/components/NewsletterListSkeleton';
 import ArticleDialog from '@/components/ArticleDialog';
 import ChatPanel from '@/components/ChatPanel';
 import AISidePanel from '@/components/AISidePanel';
-import NavBar from '@/components/NavBar';
-
-const isTypingTarget = (target: EventTarget | null) => {
-  const tag = (target as HTMLElement)?.tagName;
-  return tag === 'INPUT' || tag === 'TEXTAREA' || (target as HTMLElement)?.isContentEditable;
-};
 
 const categories = ['All', 'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'];
 const SAVED_FILTER = 'Saved';
 
+// Auth gating lives in <ProtectedRoute>, which wraps this page's route - by
+// the time Dashboard renders, isAuthenticated is already guaranteed true.
 const Dashboard: React.FC = () => {
   useDocumentTitle('Dashboard | PulseWave News AI');
 
-  const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth();
+  const { user } = useAuth();
   const { isChatOpen, toggleChat } = useUI();
+  const { isOpen: isPaletteOpen } = useCommandPalette();
   const queryClient = useQueryClient();
   const [selectedNewsletter, setSelectedNewsletter] = useState<Newsletter | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('All');
@@ -49,7 +47,6 @@ const Dashboard: React.FC = () => {
     queryFn: () => activeFilter === SAVED_FILTER
       ? newsApi.listSaved()
       : newsApi.list({ category: activeFilter }),
-    enabled: isAuthenticated,
   });
 
   const saveMutation = useMutation({
@@ -90,38 +87,26 @@ const Dashboard: React.FC = () => {
       if (e.shiftKey && e.key === 'C' && !isTypingTarget(e.target)) {
         e.preventDefault();
         toggleChat();
-      } else if (e.key === 'Escape' && isChatOpen) {
+      } else if (e.key === 'Escape' && isChatOpen && !isPaletteOpen) {
+        // Only close the topmost overlay: if the command palette is open,
+        // its own Escape handling closes that instead of the chat panel.
         toggleChat();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleChat, isChatOpen]);
-
-  if (isAuthLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-text-muted">Loading...</p>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+  }, [toggleChat, isChatOpen, isPaletteOpen]);
 
   const handleReadNewsletter = (newsletter: Newsletter) => {
     setSelectedNewsletter(newsletter);
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <NavBar />
-
-      <div className="pt-16">
+    <>
+      <div>
         {/* Top Bar */}
-        <div className="border-b border-border bg-surface/50 backdrop-blur-sm sticky top-16 z-40">
+        <div className="border-b border-border bg-surface/50 backdrop-blur-sm">
           <div className="content-width py-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
@@ -232,7 +217,7 @@ const Dashboard: React.FC = () => {
         newsletter={selectedNewsletter}
         onOpenChange={(open) => !open && setSelectedNewsletter(null)}
       />
-    </div>
+    </>
   );
 };
 

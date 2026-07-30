@@ -35,7 +35,6 @@ const Footer: React.FC = () => {
             <ul className="space-y-3">
               <li><a href="#features" className="text-text-muted hover:text-accent transition-colors">Features</a></li>
               <li><a href="#trending" className="text-text-muted hover:text-accent transition-colors">Trending</a></li>
-              <li><a href="#how-it-works" className="text-text-muted hover:text-accent transition-colors">How it Works</a></li>
               <li><Link to="/signup" className="text-text-muted hover:text-accent transition-colors">Get Started</Link></li>
             </ul>
           </div>
