@@ -40,6 +40,15 @@ describe('Dashboard', () => {
     vi.mocked(toast).mockReset();
   });
 
+  it('sets a distinct document title once authenticated', async () => {
+    vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    render(<Dashboard />);
+
+    await waitFor(() => expect(document.title).toBe('Dashboard | PulseWave News AI'));
+  });
+
   it('redirects unauthenticated users away (no article fetch)', async () => {
     vi.mocked(authApi.me).mockRejectedValue(new Error('not authenticated'));
     render(<Dashboard />);

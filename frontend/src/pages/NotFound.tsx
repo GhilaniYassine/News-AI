@@ -2,8 +2,11 @@ import { Link, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { Waves } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const NotFound = () => {
+  useDocumentTitle('Page Not Found | PulseWave News AI');
+
   const location = useLocation();
   const { isAuthenticated } = useAuth();
 

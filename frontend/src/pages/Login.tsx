@@ -4,9 +4,12 @@ import { Eye, EyeOff, Waves, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { ApiError } from '@/lib/api';
 
 const Login: React.FC = () => {
+  useDocumentTitle('Sign In | PulseWave News AI');
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',

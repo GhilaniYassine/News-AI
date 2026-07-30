@@ -4,13 +4,41 @@ import { Eye, EyeOff, Waves, ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { ApiError } from '@/lib/api';
 
 const topicsOptions = [
   'Tech', 'Finance', 'World', 'Health', 'Culture', 'Sports', 'Environment', 'Science'
 ];
 
+// Maps DRF's serializer-side error keys to this form's local field names, so
+// a rejection lands under the field the user actually needs to fix instead
+// of always defaulting to email. `non_field_errors` is what DRF wraps
+// Django's password_validation failures in (similarity/strength checks
+// raised from RegisterSerializer.validate()) - here that's always about the
+// password field, not a form-wide issue.
+const BACKEND_FIELD_MAP: Record<string, string> = {
+  password2: 'confirmPassword',
+  preferred_categories: 'topics',
+  non_field_errors: 'password',
+};
+
+function mapSignupError(error: unknown): Record<string, string> {
+  if (error instanceof ApiError && error.data && typeof error.data === 'object') {
+    const fieldEntries = Object.entries(error.data as Record<string, unknown>).filter(([key]) => key !== 'detail');
+    if (fieldEntries.length > 0) {
+      const [backendField, value] = fieldEntries[0];
+      const message = Array.isArray(value) ? String(value[0]) : String(value);
+      const field = BACKEND_FIELD_MAP[backendField] ?? backendField;
+      return { [field]: message };
+    }
+  }
+  return { email: error instanceof ApiError ? error.message : 'Failed to create account. Please try again.' };
+}
+
 const Signup: React.FC = () => {
+  useDocumentTitle('Create Account | PulseWave News AI');
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -46,8 +74,8 @@ const Signup: React.FC = () => {
 
     if (!formData.password) {
       newErrors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
     }
 
     if (!formData.confirmPassword) {
@@ -83,9 +111,7 @@ const Signup: React.FC = () => {
       });
       navigate('/dashboard');
     } catch (error) {
-      setErrors({
-        email: error instanceof ApiError ? error.message : 'Failed to create account. Please try again.',
-      });
+      setErrors(mapSignupError(error));
     } finally {
       setIsLoading(false);
     }
