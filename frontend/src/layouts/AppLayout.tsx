@@ -21,10 +21,10 @@ import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { useCommandPalette } from '@/context/CommandPaletteContext';
-import { CATEGORIES, SAVED_FILTER } from '@/lib/categories';
+import { SAVED_FILTER, TOPIC_CATEGORIES } from '@/lib/categories';
 
 const AppLayout: React.FC = () => {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { open: openPalette } = useCommandPalette();
@@ -34,6 +34,14 @@ const AppLayout: React.FC = () => {
 
   const isActive = (path: string) => location.pathname === path;
   const isCategoryActive = (category: string) => isDashboard && activeCategory === category;
+
+  // Scope the nav to what this user actually cares about - a user who's
+  // only picked Sports as a topic of interest shouldn't see Tech/Finance/etc
+  // nav items they'll never want. Falls back to every category for users
+  // with no preferences saved (or not yet loaded), matching the pre-personalization
+  // behavior rather than showing an empty rail.
+  const visibleCategories = user?.preferred_categories.length ? user.preferred_categories : TOPIC_CATEGORIES;
+  const navCategories = ['All', ...visibleCategories];
 
   return (
     <SidebarProvider>
@@ -46,7 +54,7 @@ const AppLayout: React.FC = () => {
             <SidebarGroupLabel>News</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {CATEGORIES.map((category) => (
+                {navCategories.map((category) => (
                   <SidebarMenuItem key={category}>
                     <SidebarMenuButton asChild isActive={isCategoryActive(category)}>
                       <Link to={category === 'All' ? '/dashboard' : `/dashboard?category=${encodeURIComponent(category)}`}>

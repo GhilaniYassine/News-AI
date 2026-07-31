@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { Route, Routes } from 'react-router-dom';
-import { render, screen } from '@/test/test-utils';
+import { render, screen, waitFor } from '@/test/test-utils';
 import { authApi } from '@/lib/api';
 import { CATEGORIES } from '@/lib/categories';
 import AppLayout from '@/layouts/AppLayout';
@@ -15,8 +15,8 @@ const AUTHENTICATED_USER = {
   preferred_categories: [] as string[],
 };
 
-function renderAppLayout(route: string) {
-  vi.mocked(authApi.me).mockResolvedValue(AUTHENTICATED_USER);
+function renderAppLayout(route: string, user = AUTHENTICATED_USER) {
+  vi.mocked(authApi.me).mockResolvedValue(user);
   return render(
     <Routes>
       <Route element={<AppLayout />}>
@@ -63,5 +63,25 @@ describe('AppLayout', () => {
     renderAppLayout('/dashboard');
 
     expect(await screen.findByText('Dashboard content')).toBeInTheDocument();
+  });
+
+  it('scopes the nav to only the categories the user has picked as interests', async () => {
+    renderAppLayout('/dashboard', { ...AUTHENTICATED_USER, preferred_categories: ['Sports'] });
+
+    // Before the user query resolves, the nav falls back to every category
+    // (see the next test) - wait for it to narrow down to just Sports
+    // rather than asserting on the pre-load render.
+    await waitFor(() => expect(screen.queryByRole('link', { name: 'Tech' })).not.toBeInTheDocument());
+    expect(screen.getByRole('link', { name: 'All' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sports' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Science' })).not.toBeInTheDocument();
+  });
+
+  it('falls back to every category when the user has no preferences saved', async () => {
+    renderAppLayout('/dashboard', { ...AUTHENTICATED_USER, preferred_categories: [] });
+
+    for (const category of CATEGORIES) {
+      expect(await screen.findByRole('link', { name: category })).toBeInTheDocument();
+    }
   });
 });

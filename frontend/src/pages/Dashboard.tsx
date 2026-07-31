@@ -36,6 +36,12 @@ const Dashboard: React.FC = () => {
   const appliedPreferenceRef = useRef(false);
 
   const activeFilter = searchParams.get('category') ?? 'All';
+  const preferredCategories = user?.preferred_categories ?? [];
+  // "All" is scoped to the user's own preferred categories, not the whole
+  // site - a user who's only ever picked Sports should see "All" and
+  // "Sports" show the same thing, not the entire 8-category firehose. Users
+  // with no preferences saved (or not yet loaded) still see everything.
+  const preferredKey = [...preferredCategories].sort().join(',');
 
   // Default the feed to the user's first preferred category on first load,
   // without overriding a filter they've since picked themselves - including
@@ -50,10 +56,14 @@ const Dashboard: React.FC = () => {
   }, [user, searchParams, setSearchParams]);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['articles', activeFilter],
-    queryFn: () => activeFilter === SAVED_FILTER
-      ? newsApi.listSaved()
-      : newsApi.list({ category: activeFilter }),
+    queryKey: ['articles', activeFilter, activeFilter === 'All' ? preferredKey : null],
+    queryFn: () => {
+      if (activeFilter === SAVED_FILTER) return newsApi.listSaved();
+      if (activeFilter === 'All' && preferredCategories.length > 0) {
+        return newsApi.list({ category: preferredCategories });
+      }
+      return newsApi.list({ category: activeFilter });
+    },
   });
 
   const saveMutation = useMutation({
