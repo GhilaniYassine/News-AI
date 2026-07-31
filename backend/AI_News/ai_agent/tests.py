@@ -1,10 +1,12 @@
+from unittest.mock import patch
+
 import pytest
 from rest_framework.test import APIClient
 
 from news.models import Article, Category, Feed
 
 from . import llm
-from .views import relevant_articles
+from .views import context_articles, relevant_articles
 
 
 @pytest.fixture
@@ -18,8 +20,13 @@ def feed():
 
 
 @pytest.fixture(autouse=True)
-def mock_llm_provider(settings):
+def mock_llm_provider(settings, tmp_path):
     settings.LLM_PROVIDER = 'mock'
+    # ChatView now also calls into graphrag's retrieval, which touches
+    # ChromaDB (see context_articles in views.py) - point it at a throwaway
+    # tmp_path instead of the real GRAPHRAG_CHROMA_PATH, so these tests don't
+    # read/write the developer's actual local vector store as a side effect.
+    settings.GRAPHRAG_CHROMA_PATH = str(tmp_path / 'chroma')
 
 
 class TestExtractiveSummary:
@@ -120,6 +127,39 @@ class TestRelevantArticles:
         )
         results = relevant_articles('hello')
         assert len(results) == 1
+
+
+@pytest.mark.django_db
+class TestContextArticles:
+    def test_uses_graphrag_results_when_available(self, feed):
+        graphrag_article = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='From the graph',
+            source=feed.name, category=Category.TECH,
+        )
+        with patch('ai_agent.views.graphrag_retrieve', return_value=[graphrag_article]):
+            results = context_articles('anything')
+
+        assert results == [graphrag_article]
+
+    def test_falls_back_to_keyword_search_when_graphrag_has_no_coverage(self, feed):
+        keyword_article = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Tech piece',
+            source=feed.name, category=Category.TECH,
+        )
+        with patch('ai_agent.views.graphrag_retrieve', return_value=[]):
+            results = context_articles('tell me about tech news')
+
+        assert results == [keyword_article]
+
+    def test_falls_back_to_keyword_search_if_graphrag_errors(self, feed):
+        keyword_article = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Tech piece',
+            source=feed.name, category=Category.TECH,
+        )
+        with patch('ai_agent.views.graphrag_retrieve', side_effect=RuntimeError('chroma unavailable')):
+            results = context_articles('tell me about tech news')
+
+        assert results == [keyword_article]
 
 
 @pytest.mark.django_db

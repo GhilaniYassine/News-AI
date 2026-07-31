@@ -244,6 +244,32 @@ class TestArticleAPI:
         response = api_client.get('/api/articles/')
         assert response.data['results'][0]['isSaved'] is False
 
+    def test_related_returns_articles_sharing_entities(self, api_client, feed):
+        from graphrag.models import Entity
+
+        source = self._make_article(feed, 'g1', Category.TECH, 'Source article')
+        related = self._make_article(feed, 'g2', Category.TECH, 'Related article')
+        unrelated = self._make_article(feed, 'g3', Category.TECH, 'Unrelated article')
+        entity = Entity.objects.create(normalized_name='openai', name='OpenAI')
+        entity.articles.add(source, related)
+
+        response = api_client.get(f'/api/articles/{source.id}/related/')
+
+        titles = {result['title'] for result in response.data}
+        assert response.status_code == 200
+        assert titles == {'Related article'}
+        assert unrelated.title not in titles
+
+    def test_related_is_public(self, api_client, feed):
+        article = self._make_article(feed, 'g1', Category.TECH, 'Tech article')
+        response = api_client.get(f'/api/articles/{article.id}/related/')
+        assert response.status_code == 200
+
+    def test_related_with_no_entities_returns_empty_list(self, api_client, feed):
+        article = self._make_article(feed, 'g1', Category.TECH, 'Tech article')
+        response = api_client.get(f'/api/articles/{article.id}/related/')
+        assert response.data == []
+
 
 @pytest.fixture
 def user(db):
