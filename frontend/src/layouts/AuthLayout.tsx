@@ -5,7 +5,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 const AuthLayout: React.FC = () => (
   <div className="min-h-screen bg-background flex flex-col">
-    <header className="flex items-center justify-between px-6 py-4">
+    <header className="flex items-center justify-between px-6 py-4 border-b border-border">
       <Logo />
       <ThemeToggle />
     </header>

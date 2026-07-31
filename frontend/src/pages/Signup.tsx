@@ -7,6 +7,7 @@ import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Card } from '@/components/ui/card';
 import TopicPicker from '@/components/TopicPicker';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
@@ -124,7 +125,7 @@ const Signup: React.FC = () => {
       </div>
 
       {/* Form Card */}
-      <div className="glass-strong rounded-lg p-8 shadow-lg">
+      <Card variant="flush" className="p-8 shadow-lg">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
             <FormField
@@ -279,7 +280,7 @@ const Signup: React.FC = () => {
             </Button>
           </form>
         </Form>
-      </div>
+      </Card>
 
       {/* Sign In Link */}
       <div className="text-center mt-6">

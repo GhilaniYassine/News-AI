@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Card } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -68,7 +69,7 @@ const Login: React.FC = () => {
       </div>
 
       {/* Form Card */}
-      <div className="glass-strong rounded-lg p-8 shadow-lg">
+      <Card variant="flush" className="p-8 shadow-lg">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
             <FormField
@@ -159,7 +160,7 @@ const Login: React.FC = () => {
             </Button>
           </form>
         </Form>
-      </div>
+      </Card>
 
       {/* Sign Up Link */}
       <div className="text-center mt-6">
