@@ -57,7 +57,7 @@ def _chat_openai(message, context_articles):
         f'- {a.title}: {a.summary or a.excerpt}' for a in (context_articles or [])
     )
     system = (
-        'You are Pulse AI, a helpful news assistant for the PulseWave News app. '
+        'You are Vantage AI, a helpful news assistant for the Vantage News app. '
         'Answer using the provided headlines as context when relevant, and say so '
         "when you don't have enough context to answer."
     )

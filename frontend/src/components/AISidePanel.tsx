@@ -37,7 +37,7 @@ const AISidePanel: React.FC = () => {
 
       {/* Welcome Text */}
       <h3 className="text-xl font-semibold text-foreground mb-2">
-        Hi there! I'm Pulse AI
+        Hi there! I'm Vantage AI
       </h3>
       <p className="text-text-muted mb-6 leading-relaxed">
         I can help you summarize articles, find specific topics, or give you quick insights. What would you like to explore?

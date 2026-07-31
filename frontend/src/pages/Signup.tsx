@@ -70,7 +70,7 @@ const strengthColors = ['', 'bg-red-500', 'bg-yellow-500', 'bg-blue-500', 'bg-gr
 const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
 
 const Signup: React.FC = () => {
-  useDocumentTitle('Create Account | PulseWave News AI');
+  useDocumentTitle('Create Account | Vantage News AI');
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -97,7 +97,7 @@ const Signup: React.FC = () => {
     try {
       await signup(firstName, lastName, values.email, values.password, values.confirmPassword, values.topics);
       toast({
-        title: "Welcome to PulseWave! 🎉",
+        title: "Welcome to Vantage! 🎉",
         description: `Your account has been created successfully. Enjoy your personalized news experience!`,
       });
       navigate('/dashboard');

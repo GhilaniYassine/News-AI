@@ -12,7 +12,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 
 // ProtectedRoute guarantees an authenticated user by the time this renders.
 const Settings: React.FC = () => {
-  useDocumentTitle('Settings | PulseWave News AI');
+  useDocumentTitle('Settings | Vantage News AI');
 
   const { user } = useAuth();
   const queryClient = useQueryClient();

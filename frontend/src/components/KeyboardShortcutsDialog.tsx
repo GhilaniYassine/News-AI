@@ -17,7 +17,7 @@ const KeyboardShortcutsDialog: React.FC<KeyboardShortcutsDialogProps> = ({ open,
     <DialogContent className="max-w-sm">
       <DialogHeader>
         <DialogTitle>Keyboard shortcuts</DialogTitle>
-        <DialogDescription>Move faster through PulseWave.</DialogDescription>
+        <DialogDescription>Move faster through Vantage.</DialogDescription>
       </DialogHeader>
       <ul className="space-y-3">
         {SHORTCUTS.map((shortcut) => (

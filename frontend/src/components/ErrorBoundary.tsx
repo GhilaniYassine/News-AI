@@ -1,5 +1,5 @@
 import React from 'react';
-import { Waves } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface ErrorBoundaryProps {
@@ -32,8 +32,8 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
               BrowserRouter, so it can't rely on router context - a plain
               anchor and a full navigation instead of <Link>/useNavigate. */}
           <a href="/" className="mb-6 inline-flex items-center gap-2 text-2xl font-bold text-foreground hover:text-accent transition-colors">
-            <Waves className="w-7 h-7 text-accent" />
-            PulseWave
+            <Compass className="w-7 h-7 text-accent" />
+            Vantage
           </a>
           <h1 className="mb-4 text-2xl font-bold text-foreground">Something went wrong</h1>
           <p className="mb-6 text-text-muted max-w-md">

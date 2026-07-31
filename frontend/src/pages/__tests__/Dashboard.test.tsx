@@ -46,7 +46,7 @@ describe('Dashboard', () => {
 
     render(<Dashboard />);
 
-    await waitFor(() => expect(document.title).toBe('Dashboard | PulseWave News AI'));
+    await waitFor(() => expect(document.title).toBe('Dashboard | Vantage News AI'));
   });
 
   it('shows articles once loaded for an authenticated user', async () => {
@@ -219,7 +219,7 @@ describe('Dashboard', () => {
     // Regression: this container used to collapse to `w-0 overflow-hidden`
     // whenever chat was closed (the default state), rendering the whole
     // "Press to Chat" teaser panel invisible even though it was in the DOM.
-    const panelHeading = await screen.findByText("Hi there! I'm Pulse AI");
+    const panelHeading = await screen.findByText("Hi there! I'm Vantage AI");
     const panelContainer = panelHeading.closest('.transition-all');
     expect(panelContainer).not.toHaveClass('w-0');
   });

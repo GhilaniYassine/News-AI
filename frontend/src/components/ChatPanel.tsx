@@ -71,7 +71,7 @@ const ChatPanel: React.FC = () => {
               <Sparkles className="w-4 h-4 text-accent animate-pulse-soft" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Pulse AI</h3>
+              <h3 className="font-semibold text-foreground">Vantage AI</h3>
               <p className="text-xs text-text-muted">Your news companion</p>
             </div>
           </div>
