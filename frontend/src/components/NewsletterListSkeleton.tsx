@@ -1,10 +1,11 @@
 import React from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
 
 const NewsletterListSkeleton: React.FC = () => (
   <div className="space-y-6" aria-busy="true" aria-label="Loading newsletters">
     {Array.from({ length: 3 }, (_, i) => (
-      <div key={i} className="glass-strong rounded-lg overflow-hidden p-6">
+      <Card key={i} className="overflow-hidden p-6">
         <div className="flex flex-col sm:flex-row gap-4 mb-4">
           <Skeleton className="sm:w-32 sm:h-20 w-full h-40 rounded-lg flex-shrink-0" />
           <div className="flex-1 space-y-3">
@@ -18,7 +19,7 @@ const NewsletterListSkeleton: React.FC = () => (
           <Skeleton className="h-9 w-32" />
           <Skeleton className="h-9 w-32" />
         </div>
-      </div>
+      </Card>
     ))}
   </div>
 );

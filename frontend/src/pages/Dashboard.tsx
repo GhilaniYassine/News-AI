@@ -119,7 +119,7 @@ const Dashboard: React.FC = () => {
     <>
       <div>
         {/* Top Bar */}
-        <div className="border-b border-border bg-surface/50 backdrop-blur-sm">
+        <div className="border-b border-border bg-surface/50 backdrop-blur-sm shadow-sm">
           <div className="content-width py-4">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold text-foreground">{heading}</h1>

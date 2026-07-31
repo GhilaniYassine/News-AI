@@ -8,6 +8,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { Card } from '@/components/ui/card';
 import { newsApi, Newsletter } from '@/lib/api';
 
 interface ArticleDialogProps {
@@ -49,13 +50,13 @@ const ArticleDialog: React.FC<ArticleDialogProps> = ({ newsletter, onOpenChange 
             </DialogHeader>
 
             {display.summary && (
-              <div className="p-4 bg-surface/50 border border-border rounded-lg">
+              <Card variant="flush" className="p-4 bg-surface/50">
                 <h4 className="text-sm font-medium text-accent mb-2 flex items-center gap-2">
                   <Sparkles className="w-4 h-4" />
                   AI Summary
                 </h4>
                 <p className="text-text text-sm leading-relaxed">{display.summary}</p>
-              </div>
+              </Card>
             )}
 
             <div className="text-text leading-relaxed whitespace-pre-line text-sm">
