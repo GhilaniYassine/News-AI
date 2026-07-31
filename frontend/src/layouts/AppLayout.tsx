@@ -88,7 +88,7 @@ const AppLayout: React.FC = () => {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
+        <header className="flex items-center justify-between gap-4 border-b border-border bg-background/80 backdrop-blur-sm px-4 py-3 sticky top-0 z-10">
           <SidebarTrigger />
           <div className="flex items-center gap-2">
             <Button

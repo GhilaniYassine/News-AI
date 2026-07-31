@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Clock, BookOpen, ChevronDown, ChevronUp, Copy, Check, Bookmark } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cardVariants } from '@/components/ui/card';
 import EmptyState from '@/components/EmptyState';
 import { toast } from '@/hooks/use-toast';
 import { Newsletter } from '@/lib/api';
 import { getCategoryColorClasses } from '@/lib/categoryColors';
+import { cn } from '@/lib/utils';
 
 interface NewsletterListProps {
   newsletters: Newsletter[];
@@ -74,7 +76,7 @@ const NewsletterList: React.FC<NewsletterListProps> = ({
       {newsletters.map((newsletter) => (
         <article
           key={newsletter.id}
-          className="relative glass-strong rounded-lg overflow-hidden hover-lift transition-all duration-300"
+          className={cn(cardVariants({ variant: 'interactive' }), 'relative overflow-hidden cursor-default')}
         >
           {onToggleSave && (
             <Button
