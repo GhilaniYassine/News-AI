@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Card } from '@/components/ui/card';
 import QueryErrorState from '@/components/QueryErrorState';
 import { newsApi } from '@/lib/api';
 import { getCategoryColorClasses } from '@/lib/categoryColors';
@@ -85,13 +86,13 @@ const TrendingCarousel: React.FC = () => {
         {isLoading && (
           <div className="flex gap-6 overflow-hidden">
             {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="flex-shrink-0 w-80 glass-strong rounded-lg overflow-hidden">
+              <Card key={i} className="flex-shrink-0 w-80 overflow-hidden">
                 <Skeleton className="w-full h-48" />
                 <div className="p-6 space-y-3">
                   <Skeleton className="h-4 w-1/2" />
                   <Skeleton className="h-5 w-full" />
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         )}
@@ -118,7 +119,7 @@ const TrendingCarousel: React.FC = () => {
                   key={item.id}
                   className="flex-shrink-0 w-80 group snap-start"
                 >
-                  <div className="glass-strong rounded-lg overflow-hidden hover-lift hover-glow transition-all duration-300">
+                  <Card variant="interactive" className="overflow-hidden">
                     {/* Image */}
                     <div className="relative overflow-hidden">
                       {item.image ? (
@@ -150,7 +151,7 @@ const TrendingCarousel: React.FC = () => {
                         {item.title}
                       </h3>
                     </div>
-                  </div>
+                  </Card>
                 </div>
               ))}
             </div>

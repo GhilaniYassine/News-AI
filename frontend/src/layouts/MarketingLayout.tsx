@@ -40,7 +40,7 @@ const MarketingLayout: React.FC = () => {
     <div className="min-h-screen bg-background">
       <nav
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          isScrolled ? 'glass py-2' : 'bg-transparent py-4'
+          isScrolled ? 'glass py-2 shadow-sm' : 'bg-transparent py-4'
         }`}
       >
         <div className="content-width flex items-center justify-between">
