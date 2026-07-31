@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Waves } from 'lucide-react';
+import { Compass } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface LogoProps {
@@ -16,8 +16,8 @@ const Logo: React.FC<LogoProps> = ({ className, iconClassName }) => (
       className,
     )}
   >
-    <Waves className={cn('w-6 h-6 text-accent', iconClassName)} />
-    PulseWave
+    <Compass className={cn('w-6 h-6 text-accent', iconClassName)} />
+    Vantage
   </Link>
 );
 

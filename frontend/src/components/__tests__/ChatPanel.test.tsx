@@ -19,7 +19,7 @@ describe('ChatPanel', () => {
 
   it('shows the welcome message on mount', () => {
     render(<ChatPanel />);
-    expect(screen.getByText(/hi! i'm pulse ai/i)).toBeInTheDocument();
+    expect(screen.getByText(/hi! i'm vantage ai/i)).toBeInTheDocument();
   });
 
   it('sends a message and renders the real response', async () => {

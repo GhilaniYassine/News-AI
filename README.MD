@@ -1,10 +1,10 @@
-# PulseWave News AI 🌊
+# Vantage News AI 🧭
 
-> An AI-powered newsroom: a self-hosted RSS aggregator with AI summarization and a chat assistant ("Pulse AI") for exploring the news.
+> An AI-powered newsroom: a self-hosted RSS aggregator with AI summarization and a chat assistant ("Vantage AI") for exploring the news.
 
 ## Overview
 
-PulseWave News AI ingests articles from 54 RSS feeds across 8 categories (Tech, Finance, World, Health, Culture, Sports, Environment, Science) on a daily schedule, summarizes each one, and lets users browse, filter, search, and chat with an AI assistant about what's happening. Everything — the AI summarization and the chat assistant — works out of the box in a deterministic **mock mode** with no API key required, and goes live the moment you set `OPENAI_API_KEY`.
+Vantage News AI ingests articles from 54 RSS feeds across 8 categories (Tech, Finance, World, Health, Culture, Sports, Environment, Science) on a daily schedule, summarizes each one, and lets users browse, filter, search, and chat with an AI assistant about what's happening. Everything — the AI summarization and the chat assistant — works out of the box in a deterministic **mock mode** with no API key required, and goes live the moment you set `OPENAI_API_KEY`.
 
 ## Architecture
 
@@ -37,7 +37,7 @@ News-AI/
 
 - **RSS ingestion**: `Feed`/`Article` models, deduped by GUID, fetched daily via Celery Beat. Per-feed failures are isolated — one dead feed doesn't block the rest.
 - **AI summarization**: runs automatically on ingest (not on page load), via `ai_agent/llm.py` — OpenAI by default, or a deterministic extractive-summary mock when no key is configured.
-- **Pulse AI chat**: keyword/category retrieval over ingested articles as LLM context; mock mode gives live, data-aware answers (not just canned text) using real article counts and titles.
+- **Vantage AI chat**: keyword/category retrieval over ingested articles as LLM context; mock mode gives live, data-aware answers (not just canned text) using real article counts and titles.
 - **Auth**: session + CSRF based (not JWT), a custom email-based user model with a `visitor`/`vip` role.
 - **Article reader**: full-article dialog with AI summary, tags, and a link to the original source.
 - **Category filtering & search** across all 8 categories.

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Waves, Github } from 'lucide-react';
+import { Github } from 'lucide-react';
+import Logo from '@/components/Logo';
 
 const Footer: React.FC = () => {
   return (
@@ -9,9 +10,9 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
           {/* Brand */}
           <div className="md:col-span-2">
-            <div className="flex items-center gap-2 text-xl font-bold text-foreground mb-4">
-              <Waves className="w-6 h-6 text-accent" />
-              PulseWave News AI
+            <div className="flex items-baseline gap-2 mb-4">
+              <Logo />
+              <span className="text-sm font-medium text-text-muted">News AI</span>
             </div>
             <p className="text-text-muted max-w-md leading-relaxed">
               Your AI-powered newsroom. Stay informed with personalized feeds, instant summaries, and intelligent insights.
@@ -43,7 +44,7 @@ const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-text-muted text-sm">
-            © {new Date().getFullYear()} PulseWave News AI. All rights reserved.
+            © {new Date().getFullYear()} Vantage News AI. All rights reserved.
           </p>
           <p className="text-text-muted text-sm">
             Built with AI • Powered by Intelligence

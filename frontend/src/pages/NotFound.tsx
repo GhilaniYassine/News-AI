@@ -6,7 +6,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useCommandPalette } from "@/context/CommandPaletteContext";
 
 const NotFound = () => {
-  useDocumentTitle('Page Not Found | PulseWave News AI');
+  useDocumentTitle('Page Not Found | Vantage News AI');
 
   const location = useLocation();
   const { isAuthenticated } = useAuth();

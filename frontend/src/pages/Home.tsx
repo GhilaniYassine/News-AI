@@ -6,7 +6,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 // NavBar and Footer are provided by MarketingLayout, which wraps this page.
 const Home: React.FC = () => {
-  useDocumentTitle('PulseWave News AI - Your AI-Powered Newsroom');
+  useDocumentTitle('Vantage News AI - Your AI-Powered Newsroom');
 
   return (
     <main>

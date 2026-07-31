@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         
-        // PulseWave custom variants
+        // Vantage custom variants
         hero: "gradient-primary text-white shadow-lg hover-glow border-0 font-semibold",
         "hero-outline": "bg-transparent text-white border-2 border-white/20 hover:bg-white/10 hover:border-white/40 backdrop-blur-sm font-medium",
         pill: "bg-accent/10 text-accent border border-accent/20 hover:bg-accent/20 hover:border-accent/40 rounded-full font-medium",

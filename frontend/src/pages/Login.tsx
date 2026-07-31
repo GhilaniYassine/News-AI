@@ -22,7 +22,7 @@ const loginSchema = z.object({
 type LoginFormValues = z.infer<typeof loginSchema>;
 
 const Login: React.FC = () => {
-  useDocumentTitle('Sign In | PulseWave News AI');
+  useDocumentTitle('Sign In | Vantage News AI');
 
   const [showPassword, setShowPassword] = useState(false);
   const { isAuthenticated, login } = useAuth();
@@ -43,7 +43,7 @@ const Login: React.FC = () => {
       await login(values.email, values.password, values.rememberMe);
       toast({
         title: "Welcome back!",
-        description: "You've successfully signed in to PulseWave.",
+        description: "You've successfully signed in to Vantage.",
       });
       navigate('/dashboard');
     } catch (error) {

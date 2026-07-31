@@ -24,7 +24,7 @@ describe('Login', () => {
 
   it('sets a distinct document title', () => {
     render(<Login />);
-    expect(document.title).toBe('Sign In | PulseWave News AI');
+    expect(document.title).toBe('Sign In | Vantage News AI');
   });
 
   it('shows validation errors when submitted empty', async () => {

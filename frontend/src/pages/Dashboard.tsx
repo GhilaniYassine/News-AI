@@ -24,7 +24,7 @@ import AISidePanel from '@/components/AISidePanel';
 // URL param, rather than local state, so it's bookmarkable/shareable and
 // survives a refresh.
 const Dashboard: React.FC = () => {
-  useDocumentTitle('Dashboard | PulseWave News AI');
+  useDocumentTitle('Dashboard | Vantage News AI');
 
   const { user } = useAuth();
   const { isChatOpen, toggleChat } = useUI();

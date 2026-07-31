@@ -32,7 +32,7 @@ describe('Settings', () => {
 
   it('sets a distinct document title', async () => {
     render(<Settings />);
-    await waitFor(() => expect(document.title).toBe('Settings | PulseWave News AI'));
+    await waitFor(() => expect(document.title).toBe('Settings | Vantage News AI'));
   });
 
   it('displays the account name, email, and plan', async () => {

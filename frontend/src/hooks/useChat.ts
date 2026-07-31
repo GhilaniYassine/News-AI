@@ -10,7 +10,7 @@ export interface ChatMessage {
 
 const createWelcomeMessage = (): ChatMessage => ({
   id: 'welcome',
-  content: "👋 Hi! I'm Pulse AI, your news companion. I can help you summarize articles, find newsletters by topic, or give you brief overviews of what's happening. What would you like to explore?",
+  content: "👋 Hi! I'm Vantage AI, your news companion. I can help you summarize articles, find newsletters by topic, or give you brief overviews of what's happening. What would you like to explore?",
   sender: 'agent',
   timestamp: new Date(),
 });
@@ -36,7 +36,7 @@ export const useChat = () => {
     } catch (error) {
       responseContent = error instanceof ApiError
         ? `Sorry, something went wrong: ${error.message}`
-        : "Sorry, I couldn't reach Pulse AI. Please check your connection and try again.";
+        : "Sorry, I couldn't reach Vantage AI. Please check your connection and try again.";
     }
 
     const agentMessage: ChatMessage = {
