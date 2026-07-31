@@ -1,11 +1,13 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
+from django.core.management import call_command
 from django.db import IntegrityError
 
 from news.models import Article, Category, Feed
 
 from . import llm_client
+from .community import build_communities, detect_communities
 from .ingest import ingest_article
 from .models import Community, CommunityMembership, Entity, EntityRelation
 from .tasks import build_article_graph
@@ -299,3 +301,89 @@ class TestBuildArticleGraphTask:
 
     def test_missing_article_is_a_no_op(self):
         build_article_graph(999999)  # should not raise
+
+
+@pytest.mark.django_db
+class TestDetectCommunities:
+    def test_groups_connected_entities_and_separates_disjoint_clusters(self):
+        a = Entity.objects.create(normalized_name='a', name='A')
+        b = Entity.objects.create(normalized_name='b', name='B')
+        c = Entity.objects.create(normalized_name='c', name='C')
+        d = Entity.objects.create(normalized_name='d', name='D')
+        EntityRelation.objects.create(source=a, target=b, relation_type='mentioned with')
+        EntityRelation.objects.create(source=c, target=d, relation_type='mentioned with')
+
+        partition = detect_communities()
+
+        assert partition[a.id] == partition[b.id]
+        assert partition[c.id] == partition[d.id]
+        assert partition[a.id] != partition[c.id]
+
+    def test_returns_empty_when_no_relations_exist(self):
+        Entity.objects.create(normalized_name='a', name='A')
+
+        assert detect_communities() == {}
+
+
+@pytest.mark.django_db
+class TestBuildCommunities:
+    def test_creates_community_with_membership_and_summary(self, feed):
+        openai = Entity.objects.create(normalized_name='openai', name='OpenAI')
+        microsoft = Entity.objects.create(normalized_name='microsoft', name='Microsoft')
+        article = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/g1', title='a headline',
+            source=feed.name, category=Category.TECH,
+        )
+        openai.articles.add(article)
+        microsoft.articles.add(article)
+        EntityRelation.objects.create(source=openai, target=microsoft, relation_type='partnered with')
+        mock_collection = MagicMock()
+
+        with patch('graphrag.community.get_collection', return_value=mock_collection):
+            created = build_communities()
+
+        assert created == 1
+        community = Community.objects.get()
+        assert community.entities.count() == 2
+        assert 'OpenAI' in community.summary
+        mock_collection.upsert.assert_called_once()
+
+    def test_excludes_isolated_entities_with_no_relations(self):
+        a = Entity.objects.create(normalized_name='a', name='A')
+        b = Entity.objects.create(normalized_name='b', name='B')
+        Entity.objects.create(normalized_name='isolated', name='Isolated')
+        EntityRelation.objects.create(source=a, target=b, relation_type='mentioned with')
+
+        with patch('graphrag.community.get_collection'):
+            build_communities()
+
+        assert Community.objects.count() == 1
+        assert Community.objects.get().entities.count() == 2
+
+    def test_rerunning_replaces_rather_than_duplicates_communities(self):
+        a = Entity.objects.create(normalized_name='a', name='A')
+        b = Entity.objects.create(normalized_name='b', name='B')
+        EntityRelation.objects.create(source=a, target=b, relation_type='mentioned with')
+
+        with patch('graphrag.community.get_collection'):
+            build_communities()
+            build_communities()
+
+        assert Community.objects.count() == 1
+
+    def test_no_relations_creates_no_communities(self):
+        assert build_communities() == 0
+        assert Community.objects.count() == 0
+
+
+@pytest.mark.django_db
+class TestBuildCommunitiesCommand:
+    def test_runs_end_to_end(self):
+        a = Entity.objects.create(normalized_name='a', name='A')
+        b = Entity.objects.create(normalized_name='b', name='B')
+        EntityRelation.objects.create(source=a, target=b, relation_type='mentioned with')
+
+        with patch('graphrag.community.get_collection'):
+            call_command('build_communities')
+
+        assert Community.objects.count() == 1
