@@ -67,7 +67,7 @@ function getPasswordStrength(password: string): number {
   return Math.min(strength, 4);
 }
 
-const strengthColors = ['', 'bg-red-500', 'bg-yellow-500', 'bg-blue-500', 'bg-green-500'];
+const strengthColors = ['', 'bg-destructive', 'bg-warning', 'bg-info', 'bg-success'];
 const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
 
 const Signup: React.FC = () => {

@@ -209,7 +209,7 @@ const NewsletterList: React.FC<NewsletterListProps> = ({
                     aria-label={copiedItems.has(newsletter.id) ? 'Summary copied' : 'Copy summary'}
                   >
                     {copiedItems.has(newsletter.id) ? (
-                      <Check className="w-4 h-4 text-green-400" />
+                      <Check className="w-4 h-4 text-success" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}

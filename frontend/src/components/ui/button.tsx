@@ -17,7 +17,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         
         // Vantage custom variants
-        hero: "gradient-primary text-white shadow-lg hover-glow border-0 font-semibold",
+        hero: "gradient-primary text-white shadow-lg hover-glow border-0 font-semibold [text-shadow:0_1px_2px_rgb(0_0_0_/_35%)]",
         "hero-outline": "bg-transparent text-white border-2 border-white/20 hover:bg-white/10 hover:border-white/40 backdrop-blur-sm font-medium",
         pill: "bg-accent/10 text-accent border border-accent/20 hover:bg-accent/20 hover:border-accent/40 rounded-full font-medium",
         glass: "glass text-foreground hover:bg-surface/90 border-white/10 hover:border-white/20 backdrop-blur-md",
