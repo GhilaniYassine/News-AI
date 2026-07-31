@@ -1,13 +1,14 @@
 import React from 'react';
-import { 
-  Zap, 
-  FileText, 
-  Search, 
-  BookOpen, 
-  MessageSquare, 
+import {
+  Zap,
+  FileText,
+  Search,
+  BookOpen,
+  MessageSquare,
   Eye,
-  Sparkles 
+  Sparkles
 } from 'lucide-react';
+import { Card } from '@/components/ui/card';
 
 interface Feature {
   icon: React.ReactNode;
@@ -75,9 +76,11 @@ const FeatureGrid: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {features.map((feature, index) => (
-            <div 
+            <Card
               key={index}
-              className="group glass-strong rounded-lg p-8 hover-lift hover-glow transition-all duration-300 animate-fade-in"
+              variant="interactive"
+              glow
+              className="group p-8 animate-fade-in"
               style={{ animationDelay: `${index * 100}ms` }}
             >
               {/* Icon */}
@@ -110,7 +113,7 @@ const FeatureGrid: React.FC = () => {
                   <span className="text-xs font-medium text-accent-2">AI Focus</span>
                 </div>
               )}
-            </div>
+            </Card>
           ))}
         </div>
       </div>
