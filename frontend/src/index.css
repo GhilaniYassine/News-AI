@@ -109,9 +109,9 @@
     --text-muted: 250 10% 68%;
     --text-subtle: 250 8% 50%;
 
-    --accent: 258 92% 70%;              /* Vantage Violet */
+    --accent: 258 90% 62%;              /* Vantage Violet - tuned for 4.5:1 white-on-accent contrast (AA) */
     --accent-2: 82 80% 62%;             /* Neon Lime */
-    --accent-glow: 258 92% 70%;
+    --accent-glow: 258 90% 62%;
 
     --danger: 0 84% 60%;                /* #EF4444 */
     --warning: 43 96% 56%;              /* #F59E0B */
