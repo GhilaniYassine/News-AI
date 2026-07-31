@@ -66,16 +66,16 @@ const Settings: React.FC = () => {
           <CardTitle>Account</CardTitle>
           <CardDescription>Your account details.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="flex items-center justify-between">
+        <CardContent className="divide-y divide-border">
+          <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
             <span className="text-sm text-text-muted">Name</span>
             <span className="text-sm font-medium text-foreground">{user.first_name} {user.last_name}</span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
             <span className="text-sm text-text-muted">Email</span>
             <span className="text-sm font-medium text-foreground">{user.email}</span>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
             <span className="text-sm text-text-muted">Plan</span>
             <Badge variant={user.is_vip ? 'default' : 'secondary'}>{user.is_vip ? 'VIP' : 'Free'}</Badge>
           </div>
@@ -102,8 +102,8 @@ const Settings: React.FC = () => {
           <CardTitle>Appearance</CardTitle>
           <CardDescription>Switch between light and dark theme.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between">
+        <CardContent className="divide-y divide-border">
+          <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
             <span className="text-sm text-text-muted">Theme</span>
             <ThemeToggle />
           </div>

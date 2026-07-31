@@ -2,6 +2,8 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TOPIC_CATEGORIES } from '@/lib/categories';
+import { getCategoryColorClasses } from '@/lib/categoryColors';
+import type { Category } from '@/lib/api';
 
 interface TopicPickerProps {
   value: string[];
@@ -32,11 +34,12 @@ const TopicPicker: React.FC<TopicPickerProps> = ({ value, onChange, disabled, le
               onClick={() => toggle(topic)}
               disabled={disabled}
               aria-pressed={isSelected}
-              className={`p-3 rounded-md border text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+              className={cn(
+                'p-3 rounded-md border text-sm font-medium transition-all flex items-center justify-center gap-2',
                 isSelected
-                  ? 'bg-accent/20 border-accent text-accent'
-                  : 'bg-surface border-border text-text-muted hover:bg-surface/80 hover:border-accent/40'
-              }`}
+                  ? getCategoryColorClasses(topic as Category)
+                  : 'bg-surface border-border text-text-muted hover:bg-surface/80 hover:border-accent/40',
+              )}
             >
               {isSelected && <Check className="w-4 h-4" />}
               {topic}
