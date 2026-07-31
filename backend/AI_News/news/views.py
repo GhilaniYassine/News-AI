@@ -6,6 +6,7 @@ from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from .filters import ArticleFilter
 from .models import Article, SavedArticle
 from .serializers import ArticleDetailSerializer, ArticleListSerializer
 
@@ -13,7 +14,7 @@ from .serializers import ArticleDetailSerializer, ArticleListSerializer
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     filter_backends = [DjangoFilterBackend, SearchFilter]
-    filterset_fields = ['category']
+    filterset_class = ArticleFilter
     search_fields = ['title', 'excerpt', 'content']
 
     def get_queryset(self):

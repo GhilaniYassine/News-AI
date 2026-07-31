@@ -193,6 +193,20 @@ class TestArticleAPI:
         assert response.data['count'] == 1
         assert response.data['results'][0]['title'] == 'Sports article'
 
+    def test_filters_by_multiple_categories(self, api_client, feed):
+        # Comma-separated categories - the personalized dashboard's "All"
+        # view uses this to mean "all of my preferred categories", not
+        # every article on the site.
+        self._make_article(feed, 'g1', Category.TECH, 'Tech article')
+        self._make_article(feed, 'g2', Category.SPORTS, 'Sports article')
+        self._make_article(feed, 'g3', Category.HEALTH, 'Health article')
+
+        response = api_client.get('/api/articles/', {'category': 'Tech,Sports'})
+
+        titles = {result['title'] for result in response.data['results']}
+        assert response.data['count'] == 2
+        assert titles == {'Tech article', 'Sports article'}
+
     def test_search_matches_title(self, api_client, feed):
         self._make_article(feed, 'g1', Category.TECH, 'Quantum computing breakthrough')
         self._make_article(feed, 'g2', Category.TECH, 'Unrelated headline')

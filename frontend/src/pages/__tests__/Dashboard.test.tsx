@@ -77,6 +77,24 @@ describe('Dashboard', () => {
     await waitFor(() => expect(newsApi.list).toHaveBeenCalledWith({ category: 'Science' }));
   });
 
+  it('scopes "All" to the user\'s preferred categories rather than every category site-wide', async () => {
+    vi.mocked(authApi.me).mockResolvedValue({ ...AUTHENTICATED_USER, preferred_categories: ['World', 'Health'] });
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    render(<Dashboard />, { route: '/dashboard?category=All' });
+
+    await waitFor(() => expect(newsApi.list).toHaveBeenCalledWith({ category: ['World', 'Health'] }));
+  });
+
+  it('treats "All" as literally everything for a user with no preferences saved', async () => {
+    vi.mocked(authApi.me).mockResolvedValue({ ...AUTHENTICATED_USER, preferred_categories: [] });
+    vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });
+
+    render(<Dashboard />, { route: '/dashboard?category=All' });
+
+    await waitFor(() => expect(newsApi.list).toHaveBeenCalledWith({ category: 'All' }));
+  });
+
   it('defaults the filter to the user\'s first preferred category on first load', async () => {
     vi.mocked(authApi.me).mockResolvedValue({ ...AUTHENTICATED_USER, preferred_categories: ['World', 'Health'] });
     vi.mocked(newsApi.list).mockResolvedValue({ count: 0, newsletters: [] });

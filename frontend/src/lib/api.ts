@@ -155,7 +155,7 @@ function toNewsletter(article: ArticleResponse): Newsletter {
 }
 
 export interface ListArticlesParams {
-  category?: string;
+  category?: string | string[];
   search?: string;
   page?: number;
 }
@@ -163,7 +163,8 @@ export interface ListArticlesParams {
 export const newsApi = {
   list: async (params: ListArticlesParams = {}): Promise<{ newsletters: Newsletter[]; count: number }> => {
     const query = new URLSearchParams();
-    if (params.category && params.category !== 'All') query.set('category', params.category);
+    const category = Array.isArray(params.category) ? params.category.join(',') : params.category;
+    if (category && category !== 'All') query.set('category', category);
     if (params.search) query.set('search', params.search);
     if (params.page) query.set('page', String(params.page));
     const qs = query.toString();
