@@ -1,8 +1,11 @@
+from unittest.mock import MagicMock, patch
+
 import pytest
 from django.db import IntegrityError
 
 from news.models import Article, Category, Feed
 
+from . import llm_client
 from .models import Community, CommunityMembership, Entity, EntityRelation
 from .vectorstore import get_collection
 
@@ -93,3 +96,110 @@ class TestVectorStore:
         collection = get_collection('articles')
 
         assert collection.name == 'articles'
+
+
+@pytest.fixture(autouse=True)
+def mock_graphrag_provider(settings):
+    settings.GRAPHRAG_LLM_PROVIDER = 'mock'
+    # _gemini_configured is a module-level flag (mirrors _configure_gemini's
+    # "only call genai.configure() once per process" behavior) - reset it so
+    # each test's genai.configure() assertions don't depend on whether some
+    # earlier test already flipped it.
+    llm_client._gemini_configured = False
+
+
+class TestExtractEntitiesAndRelationsMock:
+    def test_extracts_capitalized_phrases_as_entities(self):
+        text = 'OpenAI announced a new partnership with Microsoft today. The deal expands Microsoft Azure access.'
+
+        entities, relations = llm_client.extract_entities_and_relations(text)
+
+        names = {entity['name'] for entity in entities}
+        assert 'OpenAI' in names
+        assert 'Microsoft' in names
+        assert all(entity['type'] == 'OTHER' for entity in entities)
+
+    def test_does_not_treat_sentence_initial_common_words_as_entities(self):
+        text = 'The company grew quickly. It expanded into new markets.'
+
+        entities, _ = llm_client.extract_entities_and_relations(text)
+
+        names = {entity['name'] for entity in entities}
+        assert 'The' not in names
+        assert 'It' not in names
+
+    def test_relates_entities_that_co_occur_in_a_sentence(self):
+        text = 'OpenAI partnered with Microsoft on the new initiative.'
+
+        _, relations = llm_client.extract_entities_and_relations(text)
+
+        assert {'source': 'OpenAI', 'target': 'Microsoft', 'relation_type': 'mentioned with'} in relations
+
+    def test_empty_text_returns_no_entities_or_relations(self):
+        entities, relations = llm_client.extract_entities_and_relations('')
+        assert entities == []
+        assert relations == []
+
+
+class TestExtractEntitiesAndRelationsGemini:
+    def test_dispatches_to_gemini_and_parses_json_response(self, settings):
+        settings.GRAPHRAG_LLM_PROVIDER = 'gemini'
+        fake_response = MagicMock()
+        fake_response.text = (
+            '{"entities": [{"name": "OpenAI", "type": "ORGANIZATION"}], '
+            '"relations": [{"source": "OpenAI", "target": "Microsoft", "relation_type": "partnered with"}]}'
+        )
+        with patch.object(llm_client.genai, 'configure') as mock_configure, \
+                patch.object(llm_client.genai, 'GenerativeModel') as mock_model_cls:
+            mock_model_cls.return_value.generate_content.return_value = fake_response
+
+            entities, relations = llm_client.extract_entities_and_relations('Some article text.')
+
+        mock_configure.assert_called_once()
+        assert entities == [{'name': 'OpenAI', 'type': 'ORGANIZATION'}]
+        assert relations == [{'source': 'OpenAI', 'target': 'Microsoft', 'relation_type': 'partnered with'}]
+
+
+class TestSummarizeCommunity:
+    def test_mock_summary_mentions_entities_and_article_count(self):
+        summary = llm_client.summarize_community(['OpenAI', 'Microsoft'], ['Headline one', 'Headline two'])
+
+        assert 'OpenAI' in summary
+        assert 'Microsoft' in summary
+        assert '2 article' in summary
+
+    def test_gemini_summary_calls_generate_content(self, settings):
+        settings.GRAPHRAG_LLM_PROVIDER = 'gemini'
+        fake_response = MagicMock()
+        fake_response.text = ' A cluster about AI industry partnerships. '
+        with patch.object(llm_client.genai, 'configure'), \
+                patch.object(llm_client.genai, 'GenerativeModel') as mock_model_cls:
+            mock_model_cls.return_value.generate_content.return_value = fake_response
+
+            summary = llm_client.summarize_community(['OpenAI'], ['A headline'])
+
+        assert summary == 'A cluster about AI industry partnerships.'
+
+
+class TestEmbeddingFunction:
+    def test_mock_mode_returns_none(self):
+        assert llm_client.get_embedding_function() is None
+
+    def test_gemini_mode_returns_callable_embedding_function(self, settings):
+        settings.GRAPHRAG_LLM_PROVIDER = 'gemini'
+
+        embedding_function = llm_client.get_embedding_function()
+
+        assert isinstance(embedding_function, llm_client.GeminiEmbeddingFunction)
+
+    def test_gemini_embedding_function_calls_embed_content_per_document(self, settings):
+        settings.GRAPHRAG_LLM_PROVIDER = 'gemini'
+        embedding_function = llm_client.GeminiEmbeddingFunction()
+        with patch.object(llm_client.genai, 'configure'), \
+                patch.object(llm_client.genai, 'embed_content') as mock_embed:
+            mock_embed.return_value = {'embedding': [0.1, 0.2, 0.3]}
+
+            result = embedding_function(['doc one', 'doc two'])
+
+        assert result == [[0.1, 0.2, 0.3], [0.1, 0.2, 0.3]]
+        assert mock_embed.call_count == 2
