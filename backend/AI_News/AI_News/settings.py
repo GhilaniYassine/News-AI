@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'accounts',
     'ai_agent',
     'news',
+    'graphrag',
 ]
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -121,6 +122,14 @@ CELERY_TIMEZONE = 'UTC'
 # fully demoable without live credentials.
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
 LLM_PROVIDER = os.getenv('LLM_PROVIDER') or ('openai' if OPENAI_API_KEY else 'mock')
+
+# GraphRAG (graphrag app) - knowledge-graph-backed retrieval for chat context
+# and article recommendations. Same mock-fallback convention as above: entity
+# extraction, community summarization, and embeddings all run through a
+# deterministic, no-network mock path whenever no key is configured.
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+GRAPHRAG_LLM_PROVIDER = os.getenv('GRAPHRAG_LLM_PROVIDER') or ('gemini' if GEMINI_API_KEY else 'mock')
+GRAPHRAG_CHROMA_PATH = os.getenv('GRAPHRAG_CHROMA_PATH', str(BASE_DIR / '.chroma'))
 
 ROOT_URLCONF = 'AI_News.urls'
 

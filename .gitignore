@@ -19,6 +19,9 @@ __pycache__/
 backend/AI_News/staticfiles/
 backend/AI_News/media/
 
+# GraphRAG - persisted vector store (rebuildable from Postgres + re-ingestion)
+backend/AI_News/.chroma/
+
 # Node / frontend
 node_modules/
 dist/
