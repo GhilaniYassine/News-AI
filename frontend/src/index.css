@@ -4,22 +4,22 @@
 @tailwind components;
 @tailwind utilities;
 
-/* PulseWave News AI Design System - Light + Dark */
+/* Vantage News AI Design System - Light + Dark */
 
 @layer base {
   :root {
     /* Core Colors - HSL Only - Light theme (default) */
-    --background: 210 20% 98%;
-    --surface: 210 17% 95%;
+    --background: 250 24% 98%;
+    --surface: 250 20% 95%;
     --card: 0 0% 100%;
 
-    --text: 222 20% 12%;
-    --text-muted: 218 12% 40%;
-    --text-subtle: 218 10% 55%;
+    --text: 250 20% 12%;
+    --text-muted: 250 12% 40%;
+    --text-subtle: 250 10% 55%;
 
-    --accent: 217 91% 55%;              /* Electric Blue */
-    --accent-2: 189 85% 41%;            /* Cyan/teal, darkened for AA on white */
-    --accent-glow: 217 91% 55%;
+    --accent: 258 85% 55%;              /* Vantage Violet */
+    --accent-2: 82 70% 36%;             /* Lime, darkened for AA on white */
+    --accent-glow: 258 85% 55%;
 
     --danger: 0 72% 45%;
     --warning: 38 92% 42%;
@@ -31,10 +31,10 @@
     --cat-finance: 189 85% 38%;
     --cat-world: 25 85% 45%;
     --cat-health: 142 60% 32%;
-    --cat-culture: 271 60% 50%;
+    --cat-culture: 322 60% 42%;
     --cat-sports: 350 75% 48%;
     --cat-environment: 158 55% 34%;
-    --cat-science: 245 60% 55%;
+    --cat-science: 230 55% 46%;
 
     /* Semantic Tokens */
     --foreground: var(--text);
@@ -50,8 +50,8 @@
     --accent-foreground: 0 0% 100%;
     --destructive: var(--danger);
     --destructive-foreground: 0 0% 100%;
-    --border: 216 15% 88%;
-    --input: 216 15% 91%;
+    --border: 250 15% 88%;
+    --input: 250 15% 91%;
     --ring: var(--accent);
 
     /* Sidebar (app shell rail) */
@@ -59,7 +59,7 @@
     --sidebar-foreground: var(--text);
     --sidebar-primary: var(--accent);
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 15% 91%;
+    --sidebar-accent: 250 15% 91%;
     --sidebar-accent-foreground: var(--text);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--accent);
@@ -67,19 +67,21 @@
     /* Design System Tokens */
     /* Radii */
     --r-xs: 6px;
-    --r-sm: 8px;
-    --r-md: 12px;
-    --r-lg: 16px;
-    --r-xl: 20px;
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --r-xl: 24px;
+    --r-2xl: 28px;
     --r-full: 9999px;
 
     /* Shadows - soft, cool-tinted, low alpha (harsh black shadows read wrong on light surfaces) */
-    --shadow-xs: 0 1px 2px hsl(220 20% 20% / 0.04);
-    --shadow-sm: 0 1px 3px hsl(220 20% 20% / 0.06), 0 1px 2px hsl(220 20% 20% / 0.04);
-    --shadow-md: 0 6px 18px hsl(220 20% 20% / 0.08), inset 0 1px 0 hsl(0 0% 100% / 0.4);
-    --shadow-lg: 0 18px 50px hsl(220 20% 20% / 0.12);
-    --shadow-xl: 0 28px 70px hsl(220 20% 20% / 0.16);
+    --shadow-xs: 0 1px 2px hsl(250 20% 20% / 0.04);
+    --shadow-sm: 0 1px 3px hsl(250 20% 20% / 0.06), 0 1px 2px hsl(250 20% 20% / 0.04);
+    --shadow-md: 0 6px 18px hsl(250 20% 20% / 0.08), inset 0 1px 0 hsl(0 0% 100% / 0.4);
+    --shadow-lg: 0 18px 50px hsl(250 20% 20% / 0.12);
+    --shadow-xl: 0 28px 70px hsl(250 20% 20% / 0.16);
     --shadow-glow: 0 0 40px hsl(var(--accent-glow) / 0.18);
+    --shadow-glow-lg: 0 0 60px hsl(var(--accent-glow) / 0.30);
 
     /* Blur & Backdrop */
     --blur-sm: 6px;
@@ -99,17 +101,17 @@
 
   .dark {
     /* Core Colors - HSL Only - Dark theme */
-    --background: 210 19% 6%;           /* #0B0E11 */
-    --surface: 214 17% 9%;              /* #101418 */
-    --card: 216 19% 11%;                /* #121821 */
+    --background: 250 22% 5%;           /* near-black, violet-tinted */
+    --surface: 250 18% 8%;
+    --card: 250 20% 11%;
 
-    --text: 217 25% 91%;                /* #E6E9EF */
-    --text-muted: 216 16% 68%;          /* #B3BAC5 */
-    --text-subtle: 215 14% 50%;
+    --text: 250 18% 93%;
+    --text-muted: 250 10% 68%;
+    --text-subtle: 250 8% 50%;
 
-    --accent: 217 91% 60%;              /* #3B82F6 Electric Blue */
-    --accent-2: 188 95% 68%;            /* #22D3EE Neon Cyan */
-    --accent-glow: 217 91% 60%;
+    --accent: 258 92% 70%;              /* Vantage Violet */
+    --accent-2: 82 80% 62%;             /* Neon Lime */
+    --accent-glow: 258 92% 70%;
 
     --danger: 0 84% 60%;                /* #EF4444 */
     --warning: 43 96% 56%;              /* #F59E0B */
@@ -121,15 +123,15 @@
     --cat-finance: 189 85% 55%;
     --cat-world: 28 90% 58%;
     --cat-health: 142 60% 50%;
-    --cat-culture: 271 65% 68%;
+    --cat-culture: 322 70% 66%;
     --cat-sports: 350 80% 62%;
     --cat-environment: 158 64% 52%;
-    --cat-science: 245 70% 70%;
+    --cat-science: 230 65% 66%;
 
     /* Semantic Tokens */
     --foreground: var(--text);
     --card-foreground: var(--text);
-    --popover: 216 22% 13%;
+    --popover: 250 22% 13%;
     --popover-foreground: var(--text);
     --primary: var(--accent);
     --primary-foreground: 0 0% 100%;
@@ -140,7 +142,7 @@
     --accent-foreground: 0 0% 100%;
     --destructive: var(--danger);
     --destructive-foreground: 0 0% 100%;
-    --border: 216 19% 15%;              /* Subtle border */
+    --border: 250 19% 15%;              /* Subtle border */
     --input: var(--surface);
     --ring: var(--accent);
 
@@ -149,7 +151,7 @@
     --sidebar-foreground: var(--text);
     --sidebar-primary: var(--accent);
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 19% 16%;
+    --sidebar-accent: 250 19% 16%;
     --sidebar-accent-foreground: var(--text);
     --sidebar-border: var(--border);
     --sidebar-ring: var(--accent);
@@ -161,6 +163,7 @@
     --shadow-lg: 0 18px 50px hsl(0 0% 0% / 0.35);
     --shadow-xl: 0 28px 70px hsl(0 0% 0% / 0.45);
     --shadow-glow: 0 0 40px hsl(var(--accent-glow) / 0.4);
+    --shadow-glow-lg: 0 0 70px hsl(var(--accent-glow) / 0.55);
   }
 }
 
@@ -202,14 +205,14 @@
   /* Glassmorphism utility - reserved for surfaces floating over content
      (sticky nav, command palette). Regular cards/panels stay solid + shadow. */
   .glass {
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(14px);
     background: hsl(var(--surface) / 0.8);
     border: 1px solid hsl(var(--border) / 0.5);
   }
 
   .glass-strong {
-    backdrop-filter: blur(20px);
-    background: hsl(var(--card) / 0.9);
+    backdrop-filter: blur(24px);
+    background: hsl(var(--card) / 0.92);
     border: 1px solid hsl(var(--border) / 0.6);
   }
 

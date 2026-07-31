@@ -47,7 +47,7 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         
-        // PulseWave Design System Colors
+        // Vantage Design System Colors
         surface: "hsl(var(--surface))",
         text: {
           DEFAULT: "hsl(var(--text))",
@@ -120,6 +120,7 @@ export default {
         md: "var(--r-md)",
         lg: "var(--r-lg)",
         xl: "var(--r-xl)",
+        "2xl": "var(--r-2xl)",
         full: "var(--r-full)",
       },
       backdropBlur: {
@@ -136,6 +137,7 @@ export default {
         lg: 'var(--shadow-lg)',
         xl: 'var(--shadow-xl)',
         'glow': 'var(--shadow-glow)',
+        'glow-lg': 'var(--shadow-glow-lg)',
         'glass': 'var(--shadow-md)',
       },
       keyframes: {
