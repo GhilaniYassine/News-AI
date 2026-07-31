@@ -58,6 +58,11 @@ def _record_fetch_failure(feed, reason):
 @shared_task
 def fetch_feed(feed_id):
     """Fetch one feed and create any new Article rows, deduped by guid."""
+    # Local import (matching summarize_article's `from ai_agent import llm`
+    # below) rather than a module-level one - avoids a hard load-time
+    # dependency between the news and graphrag apps.
+    from graphrag.tasks import build_article_graph
+
     try:
         feed = Feed.objects.get(pk=feed_id, is_active=True)
     except Feed.DoesNotExist:
@@ -111,6 +116,7 @@ def fetch_feed(feed_id):
         existing_guids.add(guid)
         created_count += 1
         summarize_article.delay(article.id)
+        build_article_graph.delay(article.id)
 
     feed.last_fetch_status = _clip(f'ok: {created_count} new', STATUS_MAX_LENGTH)
     feed.last_fetched_at = timezone.now()

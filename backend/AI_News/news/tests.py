@@ -33,6 +33,19 @@ def feed():
     return Feed.objects.create(name='Test Feed', url='https://example.com/feed.xml', category=Category.TECH)
 
 
+@pytest.fixture(autouse=True)
+def mock_graphrag_ingestion():
+    # fetch_feed chains graphrag.tasks.build_article_graph.delay() after
+    # every new article, same as summarize_article - and since conftest.py
+    # makes Celery tasks run eagerly (synchronously) under pytest, that would
+    # otherwise make these RSS-ingestion tests also exercise entity/relation
+    # extraction and a real ChromaDB embed call (an ~80MB default-model
+    # download on a cold cache) as an unrelated side effect. graphrag has its
+    # own test coverage for that pipeline - these tests shouldn't depend on it.
+    with patch('graphrag.tasks.build_article_graph.delay'):
+        yield
+
+
 @pytest.mark.django_db
 class TestFetchFeed:
     def test_creates_articles_from_entries(self, feed):

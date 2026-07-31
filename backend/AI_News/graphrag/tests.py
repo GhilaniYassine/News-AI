@@ -6,8 +6,10 @@ from django.db import IntegrityError
 from news.models import Article, Category, Feed
 
 from . import llm_client
+from .ingest import ingest_article
 from .models import Community, CommunityMembership, Entity, EntityRelation
-from .vectorstore import get_collection
+from .tasks import build_article_graph
+from .vectorstore import ARTICLES_COLLECTION, get_collection
 
 
 @pytest.fixture
@@ -17,9 +19,13 @@ def feed():
 
 @pytest.fixture
 def article(feed):
+    # Lowercase title/excerpt - the mock entity-extraction heuristic in
+    # TestIngestArticle treats capitalized phrases as candidate entities, so
+    # a title like "Test Article" would silently inject a phantom "Test"
+    # entity into every test that doesn't override it.
     return Article.objects.create(
-        feed=feed, guid='g1', link='https://x.test/g1', title='Test article',
-        source=feed.name, category=Category.TECH, excerpt='An excerpt.',
+        feed=feed, guid='g1', link='https://x.test/g1', title='an article for testing',
+        source=feed.name, category=Category.TECH, excerpt='an excerpt with no proper nouns.',
     )
 
 
@@ -203,3 +209,93 @@ class TestEmbeddingFunction:
 
         assert result == [[0.1, 0.2, 0.3], [0.1, 0.2, 0.3]]
         assert mock_embed.call_count == 2
+
+
+@pytest.mark.django_db
+class TestIngestArticle:
+    # get_collection is mocked throughout this class - real Chroma
+    # .add()/.upsert() calls would trigger the ~80MB default-embedding-model
+    # download on a cold cache; that path is covered by TestVectorStore
+    # instead, so these tests stay focused on the graph side of ingestion.
+    def test_creates_entities_and_relations_from_article_text(self, article):
+        article.content = 'OpenAI partnered with Microsoft on a new initiative.'
+        article.save()
+
+        with patch('graphrag.ingest.get_collection'):
+            entities = ingest_article(article)
+
+        names = {entity.name for entity in entities}
+        assert names == {'OpenAI', 'Microsoft'}
+        assert EntityRelation.objects.filter(
+            source__normalized_name='openai', target__normalized_name='microsoft', relation_type='mentioned with',
+        ).exists()
+
+    def test_links_touched_entities_to_the_article(self, article):
+        article.content = 'OpenAI released a new model today.'
+        article.save()
+
+        with patch('graphrag.ingest.get_collection'):
+            ingest_article(article)
+
+        entity = Entity.objects.get(normalized_name='openai')
+        assert article in entity.articles.all()
+
+    def test_reingesting_the_same_relation_increments_weight_not_duplicates(self, feed):
+        article1 = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/g1', title='T1', source=feed.name,
+            category=Category.TECH, content='OpenAI partnered with Microsoft.',
+        )
+        article2 = Article.objects.create(
+            feed=feed, guid='g2', link='https://x.test/g2', title='T2', source=feed.name,
+            category=Category.TECH, content='OpenAI partnered with Microsoft again.',
+        )
+
+        with patch('graphrag.ingest.get_collection'):
+            ingest_article(article1)
+            ingest_article(article2)
+
+        relations = EntityRelation.objects.filter(
+            source__normalized_name='openai', target__normalized_name='microsoft', relation_type='mentioned with',
+        )
+        assert relations.count() == 1
+        assert relations.first().weight == 2
+
+    def test_embeds_the_article_into_the_articles_collection(self, article):
+        article.content = 'OpenAI released a new model today.'
+        article.save()
+        mock_articles_collection = MagicMock()
+        mock_entities_collection = MagicMock()
+
+        def fake_get_collection(name, **kwargs):
+            return mock_articles_collection if name == ARTICLES_COLLECTION else mock_entities_collection
+
+        with patch('graphrag.ingest.get_collection', side_effect=fake_get_collection):
+            ingest_article(article)
+
+        mock_articles_collection.upsert.assert_called_once()
+        upsert_kwargs = mock_articles_collection.upsert.call_args.kwargs
+        assert upsert_kwargs['ids'] == [str(article.id)]
+
+    def test_article_with_no_extractable_entities_is_a_no_op_not_an_error(self, article):
+        article.content = 'the cat sat on the mat and then it slept.'
+        article.save()
+
+        with patch('graphrag.ingest.get_collection'):
+            entities = ingest_article(article)
+
+        assert entities == []
+
+
+@pytest.mark.django_db
+class TestBuildArticleGraphTask:
+    def test_ingests_the_article(self, article):
+        article.content = 'OpenAI released a new model today.'
+        article.save()
+
+        with patch('graphrag.ingest.get_collection'):
+            build_article_graph(article.id)
+
+        assert Entity.objects.filter(normalized_name='openai').exists()
+
+    def test_missing_article_is_a_no_op(self):
+        build_article_graph(999999)  # should not raise
