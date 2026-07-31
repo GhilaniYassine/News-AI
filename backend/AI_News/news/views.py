@@ -6,6 +6,8 @@ from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from graphrag.retriever import related_to_article
+
 from .filters import ArticleFilter
 from .models import Article, SavedArticle
 from .serializers import ArticleDetailSerializer, ArticleListSerializer
@@ -50,3 +52,11 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
         page = self.paginate_queryset(self.filter_queryset(self.get_queryset()))
         serializer = self.get_serializer(page, many=True)
         return self.get_paginated_response(serializer.data)
+
+    @action(detail=True, methods=['get'], permission_classes=[AllowAny])
+    def related(self, request, pk=None):
+        # Pure graph-based recommendation (Entity/EntityRelation, no query
+        # text, no ChromaDB) - see graphrag/retriever.py::related_to_article.
+        article = self.get_object()
+        serializer = ArticleListSerializer(related_to_article(article), many=True)
+        return Response(serializer.data)

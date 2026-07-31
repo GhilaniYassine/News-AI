@@ -10,6 +10,7 @@ from . import llm_client
 from .community import build_communities, detect_communities
 from .ingest import ingest_article
 from .models import Community, CommunityMembership, Entity, EntityRelation
+from .retriever import related_to_article, retrieve
 from .tasks import build_article_graph
 from .vectorstore import ARTICLES_COLLECTION, get_collection
 
@@ -387,3 +388,139 @@ class TestBuildCommunitiesCommand:
             call_command('build_communities')
 
         assert Community.objects.count() == 1
+
+
+def _fake_get_collection(articles_collection, entities_collection):
+    def fake(name, **kwargs):
+        return articles_collection if name == ARTICLES_COLLECTION else entities_collection
+    return fake
+
+
+@pytest.mark.django_db
+class TestRetrieve:
+    # get_collection is mocked throughout - see TestIngestArticle's note on
+    # why real Chroma calls are avoided in unit tests; the real end-to-end
+    # path is exercised by the #69 backfill/smoke-test pass instead.
+    def test_empty_query_returns_no_articles(self):
+        assert retrieve('') == []
+        assert retrieve('   ') == []
+
+    def test_returns_direct_vector_matches_in_order(self, feed):
+        article1 = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='T1', source=feed.name, category=Category.TECH,
+        )
+        article2 = Article.objects.create(
+            feed=feed, guid='g2', link='https://x.test/2', title='T2', source=feed.name, category=Category.TECH,
+        )
+        articles_collection = MagicMock()
+        articles_collection.count.return_value = 2
+        articles_collection.query.return_value = {'ids': [[str(article1.id), str(article2.id)]]}
+        entities_collection = MagicMock()
+        entities_collection.count.return_value = 0
+
+        with patch('graphrag.retriever.get_collection', side_effect=_fake_get_collection(articles_collection, entities_collection)):
+            results = retrieve('some query')
+
+        assert results == [article1, article2]
+
+    def test_expands_via_graph_from_matched_entities(self, feed):
+        # article_direct only shows up via the direct vector match; article_graph
+        # has no direct match but is linked to the entity the query matched.
+        article_direct = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Direct', source=feed.name, category=Category.TECH,
+        )
+        article_graph = Article.objects.create(
+            feed=feed, guid='g2', link='https://x.test/2', title='Graph', source=feed.name, category=Category.TECH,
+        )
+        entity = Entity.objects.create(normalized_name='openai', name='OpenAI')
+        entity.articles.add(article_graph)
+        articles_collection = MagicMock()
+        articles_collection.count.return_value = 1
+        articles_collection.query.return_value = {'ids': [[str(article_direct.id)]]}
+        entities_collection = MagicMock()
+        entities_collection.count.return_value = 1
+        entities_collection.query.return_value = {'ids': [[str(entity.id)]]}
+
+        with patch('graphrag.retriever.get_collection', side_effect=_fake_get_collection(articles_collection, entities_collection)):
+            results = retrieve('some query')
+
+        assert results == [article_direct, article_graph]
+
+    def test_no_coverage_returns_empty(self):
+        empty_collection = MagicMock()
+        empty_collection.count.return_value = 0
+
+        with patch('graphrag.retriever.get_collection', return_value=empty_collection):
+            assert retrieve('some query') == []
+
+    def test_respects_limit(self, feed):
+        articles = [
+            Article.objects.create(
+                feed=feed, guid=f'g{i}', link=f'https://x.test/{i}', title=f'T{i}',
+                source=feed.name, category=Category.TECH,
+            )
+            for i in range(5)
+        ]
+        articles_collection = MagicMock()
+        articles_collection.count.return_value = 5
+        articles_collection.query.return_value = {'ids': [[str(a.id) for a in articles]]}
+        entities_collection = MagicMock()
+        entities_collection.count.return_value = 0
+
+        with patch('graphrag.retriever.get_collection', side_effect=_fake_get_collection(articles_collection, entities_collection)):
+            results = retrieve('query', limit=2)
+
+        assert len(results) == 2
+
+
+@pytest.mark.django_db
+class TestRelatedToArticle:
+    def test_article_with_no_entities_returns_empty(self, article):
+        assert related_to_article(article) == []
+
+    def test_excludes_the_source_article_itself(self, feed):
+        source = Article.objects.create(
+            feed=feed, guid='g0', link='https://x.test/0', title='Source', source=feed.name, category=Category.TECH,
+        )
+        entity = Entity.objects.create(normalized_name='a', name='A')
+        entity.articles.add(source)
+
+        assert related_to_article(source) == []
+
+    def test_ranks_by_shared_entity_count(self, feed):
+        source = Article.objects.create(
+            feed=feed, guid='g0', link='https://x.test/0', title='Source', source=feed.name, category=Category.TECH,
+        )
+        strong_match = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Strong', source=feed.name, category=Category.TECH,
+        )
+        weak_match = Article.objects.create(
+            feed=feed, guid='g2', link='https://x.test/2', title='Weak', source=feed.name, category=Category.TECH,
+        )
+        entity_a = Entity.objects.create(normalized_name='a', name='A')
+        entity_b = Entity.objects.create(normalized_name='b', name='B')
+        entity_a.articles.add(source, strong_match, weak_match)
+        entity_b.articles.add(source, strong_match)
+
+        results = related_to_article(source, limit=5)
+
+        assert results[0] == strong_match
+        assert weak_match in results
+        assert source not in results
+
+    def test_falls_back_to_graph_expansion_when_direct_matches_are_scarce(self, feed):
+        source = Article.objects.create(
+            feed=feed, guid='g0', link='https://x.test/0', title='Source', source=feed.name, category=Category.TECH,
+        )
+        expanded_match = Article.objects.create(
+            feed=feed, guid='g1', link='https://x.test/1', title='Expanded', source=feed.name, category=Category.TECH,
+        )
+        entity_a = Entity.objects.create(normalized_name='a', name='A')
+        entity_b = Entity.objects.create(normalized_name='b', name='B')
+        entity_a.articles.add(source)
+        entity_b.articles.add(expanded_match)
+        EntityRelation.objects.create(source=entity_a, target=entity_b, relation_type='mentioned with')
+
+        results = related_to_article(source, limit=5)
+
+        assert expanded_match in results
